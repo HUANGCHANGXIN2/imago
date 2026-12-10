@@ -1,0 +1,300 @@
+{
+  "sourceUrl": "https://www.alexselin.com/works/",
+  "verifiedAt": "2026-12-10T08:01:44.135Z",
+  "defaultTheme": "dark",
+  "themes": {
+    "dark": {
+      "attribute": "data-theme=\"dark\"",
+      "className": "dark",
+      "colorScheme": "dark",
+      "tokens": {
+        "--bg": "#0f0d0b",
+        "--bg2": "#141210",
+        "--fg": "#ece6dc",
+        "--fg2": "#c9c1b5",
+        "--mute": "#a39a8e",
+        "--line": "#2a2622",
+        "--line2": "#5a534b",
+        "--acc": "#e07a5f",
+        "--inv": "#ece6dc",
+        "--invfg": "#1c1916",
+        "--invacc": "#8a3b28"
+      },
+      "backdropColor": "rgba(10, 9, 8, 0.9)",
+      "headerSolidBg": "color-mix(in srgb, var(--bg) 82%, transparent)"
+    },
+    "paper": {
+      "attribute": "data-theme=\"paper\"",
+      "className": "paper",
+      "colorScheme": "light",
+      "tokens": {
+        "--bg": "#f4f0e8",
+        "--bg2": "#ece6da",
+        "--fg": "#1c1916",
+        "--fg2": "#3d3832",
+        "--mute": "#665e54",
+        "--line": "#d8d0c3",
+        "--line2": "#a99f91",
+        "--acc": "#a8432b",
+        "--inv": "#1c1916",
+        "--invfg": "#f4f0e8",
+        "--invacc": "#e07a5f"
+      },
+      "backdropColor": "rgba(10, 9, 8, 0.9)",
+      "headerSolidBg": "color-mix(in srgb, var(--bg) 82%, transparent)"
+    }
+  },
+  "hairline": {
+    "default": "1px",
+    "highDpiMedia": "(min-resolution: 2x)",
+    "highDpiValue": "0.5px"
+  },
+  "typography": {
+    "families": {
+      "display": "\"Cormorant Garamond\", serif",
+      "serif": "\"Noto Serif SC\", \"Noto Serif JP\", \"Noto Serif KR\", serif",
+      "sans": "\"Inter\", \"Noto Sans SC\", \"Noto Sans JP\", \"Noto Sans KR\", sans-serif",
+      "mono": "\"JetBrains Mono\", \"Noto Sans SC\", \"Noto Sans JP\", \"Noto Sans KR\", monospace"
+    },
+    "langScaleOverrides": {
+      "zh": {
+        "--fs": 1,
+        "--ls": 1
+      },
+      "en": {
+        "--fs": 0.86,
+        "--ls": 0.45,
+        "mobileFsBelow560": 0.74
+      },
+      "ja": {
+        "--fs": 0.94,
+        "--ls": 0.8
+      },
+      "ko": {
+        "--fs": 0.94,
+        "--ls": 0.8
+      }
+    },
+    "styles": {
+      "brandName": {
+        "fontFamily": "display",
+        "fontSize": "28px",
+        "fontWeight": 400,
+        "letterSpacing": "0.04em"
+      },
+      "pageHeading": {
+        "selector": ".sl-works__h",
+        "fontFamily": "serif",
+        "fontSize": "calc(clamp(44px, 6vw, 80px) * var(--fs))",
+        "computedDesktop1440": "80px",
+        "fontWeight": 400,
+        "lineHeight": 1.1
+      },
+      "pageSubtitle": {
+        "selector": ".sl-works__p",
+        "fontFamily": "serif",
+        "fontSize": "calc(15px * var(--fs))",
+        "lineHeight": "30px",
+        "color": "var(--fg2)"
+      },
+      "backLink": {
+        "selector": ".sl-back",
+        "fontFamily": "mono",
+        "fontSize": "12px",
+        "letterSpacing": "0.06em",
+        "color": "var(--mute)"
+      },
+      "monoLabel": {
+        "selector": ".sl-mono",
+        "fontFamily": "mono",
+        "fontSize": "11px",
+        "letterSpacing": "0.06em"
+      },
+      "headerLink": {
+        "selector": ".sl-header__link",
+        "fontFamily": "mono",
+        "fontSize": "11px",
+        "letterSpacing": "0.12em",
+        "width": "64px"
+      },
+      "filterChip": {
+        "selector": ".sl-chip",
+        "fontFamily": "sans",
+        "fontSize": "13px",
+        "letterSpacing": "0.06em",
+        "padding": "8px 16px",
+        "borderRadius": "999px"
+      },
+      "lightboxTitle": {
+        "selector": ".sl-lb__titles h3",
+        "fontFamily": "serif",
+        "fontSize": "24px",
+        "fontWeight": 400,
+        "lineHeight": "34px",
+        "letterSpacing": "0.02em"
+      },
+      "lightboxMeta": {
+        "selector": ".sl-lb__meta",
+        "fontFamily": "mono",
+        "fontSize": "11px",
+        "lineHeight": "18px",
+        "letterSpacing": "0.1em"
+      },
+      "promptLabel": {
+        "selector": ".sl-prompt-label",
+        "fontFamily": "mono",
+        "fontSize": "10.5px",
+        "lineHeight": "16px",
+        "letterSpacing": "0.2em",
+        "color": "var(--acc)"
+      },
+      "promptBody": {
+        "selector": ".sl-prompt",
+        "fontFamily": "mono",
+        "fontSize": "12px",
+        "lineHeight": "22px",
+        "color": "var(--fg2)"
+      }
+    }
+  },
+  "layout": {
+    "containerMaxWidth": "1320px",
+    "containerPaddingX": {
+      "desktop": "40px",
+      "mobileBelow560": "20px"
+    },
+    "header": {
+      "height": "72px",
+      "position": "sticky",
+      "top": 0,
+      "zIndex": 50,
+      "rightGap": {
+        "desktop": "22px",
+        "mobileBelow560": "14px"
+      },
+      "brandMarkSize": {
+        "width": "30px",
+        "height": "34px",
+        "gap": "12px"
+      },
+      "solidThresholdScrollY": 24,
+      "hideThresholdScrollY": 240,
+      "backToTopThresholdViewportRatio": 0.8,
+      "solidBackdropFilter": "blur(12px)"
+    },
+    "mainWorks": {
+      "paddingTop": "56px",
+      "paddingBottom": "120px",
+      "headMaxWidth": "720px",
+      "headGap": "20px",
+      "headMarginBottom": "48px",
+      "chipsGap": "10px",
+      "chipsMarginBottom": "40px"
+    },
+    "grid": {
+      "selector": ".sl-wgrid",
+      "desktop": {
+        "columns": 4,
+        "rowGap": "24px",
+        "colGap": "20px",
+        "cardWidthAt1440": "295px"
+      },
+      "tablet1100": {
+        "maxWidth": "1100px",
+        "columns": 3
+      },
+      "tablet900": {
+        "maxWidth": "900px",
+        "columns": 2
+      },
+      "mobile560": {
+        "maxWidth": "560px",
+        "columns": 2,
+        "rowGap": "14px",
+        "colGap": "10px"
+      },
+      "cardAspectRatio": "3 / 4",
+      "cardBadgesPosition": {
+        "top": "10px",
+        "right": "10px",
+        "gap": "8px",
+        "promptDotSize": "6px",
+        "promptDotColor": "#e07a5f"
+      }
+    },
+    "lightbox": {
+      "selector": "dialog.sl-dialog.sl-modal",
+      "width": "min(1280px, 100% - 32px)",
+      "maxHeight": "94dvh",
+      "desktopHeight": "min(88dvh, 920px)",
+      "stagePadding": {
+        "desktop": "24px",
+        "mobileBelow900": "12px"
+      },
+      "stageMaxHeightMobile": "58vh",
+      "sidebarWidth": "340px",
+      "sidebarPadding": {
+        "desktop": "32px 28px 28px",
+        "mobileBelow900": "24px 20px"
+      },
+      "sidebarGap": "26px",
+      "thumbsColumns": {
+        "desktop": 4,
+        "mobileBelow900": 6
+      },
+      "thumbsGap": "6px",
+      "thumbsAspectRatio": "3 / 4",
+      "closeButtonSize": "40px",
+      "responsiveStackBreakpoint": "900px"
+    },
+    "footer": {
+      "paddingY": "28px",
+      "borderTop": "var(--hair) solid var(--line)",
+      "socialIconSize": "32px",
+      "linksGap": "24px"
+    }
+  },
+  "controls": {
+    "langButton": {
+      "width": "58px",
+      "height": "30px",
+      "borderRadius": "999px",
+      "menuMinWidth": "132px"
+    },
+    "themeSwitch": {
+      "width": "52px",
+      "height": "28px",
+      "knobSize": "22px",
+      "borderRadius": "999px"
+    },
+    "contactMenu": {
+      "panelPadding": "10px",
+      "topOffset": "calc(100% + 14px)",
+      "rightOffset": "-12px"
+    },
+    "actionButton": {
+      "width": "176px",
+      "height": "48px",
+      "hoverFill": "clip-path inset bottom-to-top + rolling text (.sl-roll)"
+    }
+  },
+  "transitionsAndMotion": {
+    "themeColors": "background-color .4s, color .4s, border-color .4s",
+    "headerSlide": "transform .5s cubic-bezier(.6, 0, .2, 1)",
+    "cardHoverScale": "transform 1s cubic-bezier(.2, .6, .2, 1) -> scale(1.04)",
+    "cardHoverScrim": "background #0f0d0b00 -> #0f0d0b1f over .5s",
+    "scrollReveal": "opacity .8s ease, transform .9s cubic-bezier(.2, .6, .2, 1) from translateY(28px), stagger (index % 8) * 60ms",
+    "chipActiveFill": "scale(.2) -> scale(1) over .45s cubic-bezier(.2, .7, .2, 1)",
+    "lightboxImageSlide": "opacity .5s, transform .6s cubic-bezier(.2, .7, .2, 1) from +/-16px",
+    "closeButtonHover": "rotate(90deg) over .5s cubic-bezier(.2, .7, .2, 1)",
+    "reducedMotion": "Disables transitions/animations and forces .sl-reveal visible"
+  },
+  "interactions": {
+    "filterLogic": "Hash-synced filter (#prompt, #video, #tag=<tag>, empty=all). Non-video filters (all, prompt, tags) show works where isVideo === false; #video shows works where isVideo === true.",
+    "cardClick": "Opens native <dialog> lightbox (.sl-dialog.sl-modal) and restores focus on close; backdrop click and Esc close dialog.",
+    "lightboxNavigation": "Left/right 50% hover zones, thumbnail strip click, keyboard ArrowLeft/ArrowRight, touch horizontal swipe (>40px), plus preloading adjacent full images.",
+    "copyPrompt": "Copies raw prompt string to clipboard and toggles button label to copied state.",
+    "copyEmail": "Copies me@alexselin.com and displays fixed bottom toast (.sl-toast) for 1800ms.",
+    "mediaGuard": "Prevents contextmenu and dragstart on images/videos/.sl-work/.sl-guard matching live site."
+  }
+}

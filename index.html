@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <title>全部作品｜Alex · Selin</title>
+    <meta
+      name="description"
+      content="Selin 在 X 发布的全部写实人像作品。按风格筛选，查看整组大图，有提示词的可直接复制。"
+    />
+    <link rel="icon" href="/assets/site/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/site/icon-32.png" />
+    <link rel="apple-touch-icon" href="/assets/site/apple-touch-icon.png" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('selin-theme');
+          var theme = saved === 'paper' || saved === 'dark' ? saved : 'dark';
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.documentElement.classList.toggle('paper', theme === 'paper');
+          var lang = localStorage.getItem('selin-lang');
+          if (lang === 'zh' || lang === 'en' || lang === 'ja' || lang === 'ko') {
+            document.documentElement.setAttribute('data-lang', lang);
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

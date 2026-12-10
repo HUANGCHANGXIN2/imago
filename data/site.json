@@ -1,0 +1,449 @@
+{
+  "siteName": "Alex · Selin",
+  "brandName": "Selin",
+  "brandAriaLabel": "A · Selin",
+  "pageTitle": "全部作品｜Alex · Selin",
+  "description": "Selin 在 X 发布的全部写实人像作品。按风格筛选，查看整组大图，有提示词的可直接复制。",
+  "ogDescription": "Selin 的全部写实人像作品与提示词。",
+  "canonicalUrl": "https://www.alexselin.com/works/",
+  "defaultTheme": "dark",
+  "themes": [
+    "dark",
+    "paper"
+  ],
+  "defaultLang": "zh",
+  "supportedLangs": [
+    "zh",
+    "en",
+    "ja",
+    "ko"
+  ],
+  "langHtmlMap": {
+    "zh": "zh-CN",
+    "en": "en",
+    "ja": "ja",
+    "ko": "ko"
+  },
+  "langShortLabels": {
+    "zh": "中",
+    "en": "EN",
+    "ja": "日",
+    "ko": "한"
+  },
+  "langLabels": {
+    "zh": "中文",
+    "en": "English",
+    "ja": "日本語",
+    "ko": "한국어"
+  },
+  "tagOrder": [
+    "film",
+    "rain",
+    "indoor",
+    "wafu",
+    "guofeng",
+    "seaside",
+    "daily",
+    "fashion"
+  ],
+  "social": {
+    "xUrl": "https://x.com/Alexvhyn",
+    "xHandle": "@Alexvhyn",
+    "email": "me@alexselin.com"
+  },
+  "copyright": "© 2026 Alex · Selin",
+  "assets": {
+    "brandMark": "/assets/site/mark.svg",
+    "favicon": "/assets/site/favicon.ico",
+    "icon32": "/assets/site/icon-32.png",
+    "icon192": "/assets/site/icon-192.png",
+    "appleTouchIcon": "/assets/site/apple-touch-icon.png",
+    "ogImage": "/assets/site/og-card.jpg"
+  },
+  "fonts": {
+    "selfHosted": [
+      {
+        "family": "Inter",
+        "style": "normal",
+        "weight": "100 900",
+        "publicUrl": "/assets/fonts/inter-latin.woff2"
+      },
+      {
+        "family": "JetBrains Mono",
+        "style": "normal",
+        "weight": "100 800",
+        "publicUrl": "/assets/fonts/jetbrains-mono-latin.woff2"
+      },
+      {
+        "family": "Cormorant Garamond",
+        "style": "normal",
+        "weight": "400",
+        "publicUrl": "/assets/fonts/cormorant-garamond-latin-400.woff2"
+      },
+      {
+        "family": "Cormorant Garamond",
+        "style": "italic",
+        "weight": "400",
+        "publicUrl": "/assets/fonts/cormorant-garamond-latin-400-italic.woff2"
+      }
+    ],
+    "googleFontsCjk": [
+      "Noto Serif SC:wght@400;600",
+      "Noto Sans SC:wght@400;500",
+      "Noto Serif JP:wght@400;600",
+      "Noto Sans JP:wght@400;500",
+      "Noto Serif KR:wght@400;600",
+      "Noto Sans KR:wght@400;500"
+    ]
+  },
+  "locales": {
+    "zh": {
+      "nav_contact": "联系",
+      "h1": "捕捉光、情感，\n与未完成的梦。",
+      "hero_p": "我是 Selin。每周换一身衣服、一座城市、一种光：胶片、雨天、旗袍、和室、深夜软闪……风格一直在换，我一直是我。",
+      "btn_series": "看作品",
+      "btn_x": "@Alexvhyn",
+      "series_h": "系列书架",
+      "prompts_h": "提示词系列",
+      "more_x": "更多在 X →",
+      "prompts_p": "每一张照片，我都把提示词留在这里了。点开看大图，一键复制。",
+      "view_prompt": "查看提示词 →",
+      "copy": "复制提示词",
+      "copied": "已复制",
+      "open_x": "在 X 看原帖",
+      "orig": "提示词为原文",
+      "close": "关闭",
+      "about_p": "我收集光，\n也收集那些没说出口的梦。",
+      "about_btn": "全部作品",
+      "contact_h": "欢迎一起\n创造梦想。",
+      "contact_p": "合作请在 X 私信我，或者发邮件。",
+      "contact_btn": "私信",
+      "brief": "整理合作想法",
+      "top": "回到顶部 ↑",
+      "theme_dark": "切换到白天模式",
+      "theme_light": "切换到夜间模式",
+      "cover_dm": "私信我 ↗",
+      "cover_enter": "进入 ↓",
+      "lang_label": "语言",
+      "cover_line": "光影魔法织梦者",
+      "series_hint": "点一本书脊翻开",
+      "works_h": "全部作品",
+      "works_hint": "每一张都在这里",
+      "works_more": "查看全部作品 →",
+      "works_page_p": "我在 X 发过的每一组写实人像，都在这里。",
+      "f_all": "全部",
+      "f_prompt": "有提示词",
+      "f_video": "视频",
+      "prompts_more": "全部提示词 →",
+      "no_prompt": "这组没有公开提示词。想知道怎么做的，可以私信我。",
+      "prev": "上一张",
+      "next": "下一张",
+      "back_home": "← 回到首页",
+      "x_follow": "在 X 关注我 @Alexvhyn ↗",
+      "email_label": "邮箱",
+      "empty": "这个分类还没有作品。",
+      "tags": {
+        "film": {
+          "name": "胶片复古",
+          "line": "撕拉片、拍立得、旧相纸，冷青绿的旧时光。"
+        },
+        "rain": {
+          "name": "雨天",
+          "line": "湿石板、透明伞、低饱和的安静。"
+        },
+        "indoor": {
+          "name": "居家深夜",
+          "line": "卧室、软闪、窗光，私密的松弛感。"
+        },
+        "wafu": {
+          "name": "和风",
+          "line": "障子窗光，和服，慵懒梦核。"
+        },
+        "guofeng": {
+          "name": "国风",
+          "line": "薄纱、发簪、旗袍与烛光。"
+        },
+        "seaside": {
+          "name": "海边",
+          "line": "海风、旧船、海鸥，灰白文艺。"
+        },
+        "daily": {
+          "name": "日常街拍",
+          "line": "街角、咖啡、校园，随手抓拍的生活感。"
+        },
+        "fashion": {
+          "name": "时装大片",
+          "line": "棚拍、高定、黑裙，克制的正面。"
+        }
+      },
+      "top_short": "顶部 ↑",
+      "shelf_prompt": "提示词",
+      "shelf_prompt_line": "每张照片背后的完整提示词，一键复制。",
+      "email_copied": "邮箱已复制",
+      "copy_email": "复制邮箱",
+      "cta_support": "一键三连，助力 Selin",
+      "cta_sub": "去 X 点赞 · 转发 · 关注"
+    },
+    "en": {
+      "nav_contact": "Contact",
+      "h1": "Light, feeling,\nunfinished dreams.",
+      "hero_p": "I'm Selin. A new outfit, a new city, a new light each week: film, rain, qipao, late-night flash. The style changes. I don't.",
+      "btn_series": "See works",
+      "btn_x": "@Alexvhyn",
+      "series_h": "Series Shelf",
+      "prompts_h": "Prompt Series",
+      "more_x": "More on X →",
+      "prompts_p": "Prompts for each photo. Open one and copy.",
+      "view_prompt": "View prompt →",
+      "copy": "Copy prompt",
+      "copied": "Copied",
+      "open_x": "View on X",
+      "orig": "Prompt shown in its original language",
+      "close": "Close",
+      "about_p": "I collect light,\nand the dreams left unsaid.",
+      "about_btn": "All works",
+      "contact_h": "Let's make\ndreams.",
+      "contact_p": "For work, DM me on X or send an email.",
+      "contact_btn": "DM",
+      "brief": "Draft your brief",
+      "top": "Back to top ↑",
+      "theme_dark": "Switch to light mode",
+      "theme_light": "Switch to dark mode",
+      "cover_dm": "DM me ↗",
+      "cover_enter": "Enter ↓",
+      "lang_label": "Language",
+      "cover_line": "Weaver of light & dreams",
+      "series_hint": "Click a spine to open",
+      "works_h": "All works",
+      "works_hint": "Every piece lives here",
+      "works_more": "See all works →",
+      "works_page_p": "Every realistic portrait set I have posted on X.",
+      "f_all": "All",
+      "f_prompt": "With prompt",
+      "f_video": "Video",
+      "prompts_more": "All prompts →",
+      "no_prompt": "No public prompt for this set. DM me if you want to know how it was made.",
+      "prev": "Previous",
+      "next": "Next",
+      "back_home": "← Back home",
+      "x_follow": "Follow me on X @Alexvhyn ↗",
+      "email_label": "Email",
+      "empty": "Nothing in this style yet.",
+      "tags": {
+        "film": {
+          "name": "Film & Retro",
+          "line": "Instant film, old paper, cool teal memories."
+        },
+        "rain": {
+          "name": "Rainy Days",
+          "line": "Wet stone, a clear umbrella, muted quiet."
+        },
+        "indoor": {
+          "name": "Late Night In",
+          "line": "Bedroom, soft flash, window light. Quiet and close."
+        },
+        "wafu": {
+          "name": "Japanese Mood",
+          "line": "Shoji light, kimono, a lazy dream."
+        },
+        "guofeng": {
+          "name": "Chinese Style",
+          "line": "Sheer silk, hairpins, qipao and candlelight."
+        },
+        "seaside": {
+          "name": "Seaside",
+          "line": "Sea wind, old boats, gulls in soft grey."
+        },
+        "daily": {
+          "name": "Everyday Street",
+          "line": "Street corners, cafés, campus. Candid life."
+        },
+        "fashion": {
+          "name": "Editorial",
+          "line": "Studio, couture, a black dress. Restrained."
+        }
+      },
+      "top_short": "Top ↑",
+      "shelf_prompt": "Prompts",
+      "shelf_prompt_line": "The full prompt behind every photo, ready to copy.",
+      "email_copied": "Email copied",
+      "copy_email": "Copy email",
+      "cta_support": "Like, repost, follow — support Selin",
+      "cta_sub": "ON X"
+    },
+    "ja": {
+      "nav_contact": "連絡",
+      "h1": "光と感情、\n終わらない夢。",
+      "hero_p": "私はSelin。毎週、違う服、違う街、違う光で。フィルム、雨、チャイナドレス、和室、深夜のソフトフラッシュ……スタイルは変わっても、私は私。",
+      "btn_series": "作品を見る",
+      "btn_x": "@Alexvhyn",
+      "series_h": "シリーズの本棚",
+      "prompts_h": "プロンプト",
+      "more_x": "続きはXで →",
+      "prompts_p": "写真ごとのプロンプト。開いてそのままコピー。",
+      "view_prompt": "プロンプトを見る →",
+      "copy": "コピー",
+      "copied": "コピーしました",
+      "open_x": "Xで見る",
+      "orig": "プロンプトは原文のままです",
+      "close": "閉じる",
+      "about_p": "光を集めている。\n言えなかった夢も、いっしょに。",
+      "about_btn": "すべての作品",
+      "contact_h": "一緒に\n夢をつくろう。",
+      "contact_p": "お仕事はXのDMか、メールでどうぞ。",
+      "contact_btn": "DM",
+      "brief": "依頼内容をまとめる",
+      "top": "トップへ戻る ↑",
+      "theme_dark": "ライトモードに切り替え",
+      "theme_light": "ダークモードに切り替え",
+      "cover_dm": "DMする ↗",
+      "cover_enter": "ひらく ↓",
+      "lang_label": "言語",
+      "cover_line": "光と影の、夢織り人",
+      "series_hint": "背表紙をクリックして開く",
+      "works_h": "すべての作品",
+      "works_hint": "一枚残らずここに",
+      "works_more": "すべての作品を見る →",
+      "works_page_p": "Xに投稿した写実ポートレート、すべてここに。",
+      "f_all": "すべて",
+      "f_prompt": "プロンプトあり",
+      "f_video": "動画",
+      "prompts_more": "すべてのプロンプト →",
+      "no_prompt": "このセットのプロンプトは公開していません。気になったらDMしてね。",
+      "prev": "前へ",
+      "next": "次へ",
+      "back_home": "← トップへ",
+      "x_follow": "Xでフォロー @Alexvhyn ↗",
+      "email_label": "メール",
+      "empty": "このスタイルの作品はまだありません。",
+      "tags": {
+        "film": {
+          "name": "フィルム・レトロ",
+          "line": "インスタント、古い印画紙、冷たい青緑の昔。"
+        },
+        "rain": {
+          "name": "雨の日",
+          "line": "濡れた石畳、透明な傘、静かな低彩度。"
+        },
+        "indoor": {
+          "name": "深夜の部屋",
+          "line": "寝室、ソフトフラッシュ、窓の光。くつろいだ時間。"
+        },
+        "wafu": {
+          "name": "和風",
+          "line": "障子の光、着物、気だるい夢。"
+        },
+        "guofeng": {
+          "name": "中華風",
+          "line": "薄絹、かんざし、チャイナドレスと灯り。"
+        },
+        "seaside": {
+          "name": "海辺",
+          "line": "潮風、古い船、カモメ。灰色の文学。"
+        },
+        "daily": {
+          "name": "日常スナップ",
+          "line": "街角、カフェ、キャンパス。何気ない日常。"
+        },
+        "fashion": {
+          "name": "エディトリアル",
+          "line": "スタジオ、オートクチュール、黒いドレス。"
+        }
+      },
+      "top_short": "トップ ↑",
+      "shelf_prompt": "プロンプト",
+      "shelf_prompt_line": "一枚ごとの完全なプロンプト、そのままコピー。",
+      "email_copied": "メールアドレスをコピーしました",
+      "copy_email": "メールアドレスをコピー",
+      "cta_support": "いいね・リポスト・フォローで応援",
+      "cta_sub": "Xで Selin を応援"
+    },
+    "ko": {
+      "nav_contact": "연락",
+      "h1": "빛과 감정,\n끝나지 않은 꿈.",
+      "hero_p": "나는 Selin. 매주 다른 옷, 다른 도시, 다른 빛으로. 필름, 비, 치파오, 다다미방, 한밤의 소프트 플래시… 스타일은 바뀌어도 나는 나야.",
+      "btn_series": "작품 보기",
+      "btn_x": "@Alexvhyn",
+      "series_h": "시리즈 책장",
+      "prompts_h": "프롬프트 시리즈",
+      "more_x": "X에서 더 보기 →",
+      "prompts_p": "사진마다의 프롬프트. 열어서 바로 복사하세요.",
+      "view_prompt": "프롬프트 보기 →",
+      "copy": "프롬프트 복사",
+      "copied": "복사됨",
+      "open_x": "X에서 보기",
+      "orig": "프롬프트는 원문 그대로입니다",
+      "close": "닫기",
+      "about_p": "나는 빛을 모아요.\n말하지 못한 꿈들까지.",
+      "about_btn": "전체 작품",
+      "contact_h": "함께\n꿈을 만들어요.",
+      "contact_p": "협업은 X DM 또는 이메일로 연락 주세요.",
+      "contact_btn": "DM",
+      "brief": "협업 아이디어 정리하기",
+      "top": "맨 위로 ↑",
+      "theme_dark": "라이트 모드로 전환",
+      "theme_light": "다크 모드로 전환",
+      "cover_dm": "DM 보내기 ↗",
+      "cover_enter": "들어가기 ↓",
+      "lang_label": "언어",
+      "cover_line": "빛과 그림자의 꿈 직조가",
+      "series_hint": "책등을 눌러 펼치기",
+      "works_h": "전체 작품",
+      "works_hint": "한 장도 빠짐없이 여기에",
+      "works_more": "전체 작품 보기 →",
+      "works_page_p": "X에 올린 사실적인 인물 사진, 모두 여기에.",
+      "f_all": "전체",
+      "f_prompt": "프롬프트 있음",
+      "f_video": "영상",
+      "prompts_more": "전체 프롬프트 →",
+      "no_prompt": "이 세트는 프롬프트를 공개하지 않았어요. 궁금하면 DM 주세요.",
+      "prev": "이전",
+      "next": "다음",
+      "back_home": "← 홈으로",
+      "x_follow": "X에서 팔로우 @Alexvhyn ↗",
+      "email_label": "이메일",
+      "empty": "아직 이 스타일의 작품이 없어요.",
+      "tags": {
+        "film": {
+          "name": "필름·레트로",
+          "line": "즉석 필름, 낡은 인화지, 차가운 청록의 옛 시간."
+        },
+        "rain": {
+          "name": "비 오는 날",
+          "line": "젖은 돌길, 투명 우산, 낮은 채도의 고요."
+        },
+        "indoor": {
+          "name": "한밤의 방",
+          "line": "침실, 소프트 플래시, 창가의 빛. 편안한 시간."
+        },
+        "wafu": {
+          "name": "일본풍",
+          "line": "쇼지 창의 빛, 기모노, 나른한 꿈."
+        },
+        "guofeng": {
+          "name": "중국풍",
+          "line": "얇은 비단, 비녀, 치파오와 촛불."
+        },
+        "seaside": {
+          "name": "바닷가",
+          "line": "바닷바람, 낡은 배, 갈매기. 회색빛 감성."
+        },
+        "daily": {
+          "name": "일상 스냅",
+          "line": "길모퉁이, 카페, 캠퍼스. 자연스러운 일상."
+        },
+        "fashion": {
+          "name": "에디토리얼",
+          "line": "스튜디오, 오트쿠튀르, 블랙 드레스."
+        }
+      },
+      "top_short": "맨 위 ↑",
+      "shelf_prompt": "프롬프트",
+      "shelf_prompt_line": "사진마다의 전체 프롬프트, 바로 복사.",
+      "email_copied": "이메일을 복사했어요",
+      "copy_email": "이메일 복사",
+      "cta_support": "좋아요·리포스트·팔로우로 응원",
+      "cta_sub": "X에서 Selin 응원하기"
+    }
+  }
+}

@@ -1,0 +1,91 @@
+/* Exact design tokens from data/design-spec.json (dark default + paper light) */
+:root {
+  --hair: 1px;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-serif: "Noto Serif SC", "Noto Serif JP", "Noto Serif KR", "Songti SC", "STSong", "Hiragino Mincho ProN", Georgia, serif;
+  --font-sans: "Inter", "Noto Sans SC", "Noto Sans JP", "Noto Sans KR", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "Noto Sans SC", "Noto Sans JP", "Noto Sans KR", ui-monospace, SFMono-Regular, monospace;
+
+  --fs: 1;
+  --ls: 1;
+
+  --container-max: 1320px;
+  --container-pad: 40px;
+  --header-height: 72px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-img: cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+@media (min-resolution: 2x) {
+  :root {
+    --hair: 0.5px;
+  }
+}
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f0d0b;
+  --bg2: #141210;
+  --fg: #ece6dc;
+  --fg2: #c9c1b5;
+  --mute: #a39a8e;
+  --line: #2a2622;
+  --line2: #5a534b;
+  --acc: #e07a5f;
+  --inv: #ece6dc;
+  --invfg: #1c1916;
+  --invacc: #8a3b28;
+  --backdrop: rgba(10, 9, 8, 0.9);
+  scrollbar-color: var(--line2) transparent;
+}
+
+:root[data-theme="paper"] {
+  color-scheme: light;
+  --bg: #f4f0e8;
+  --bg2: #ece6da;
+  --fg: #1c1916;
+  --fg2: #3d3832;
+  --mute: #665e54;
+  --line: #d8d0c3;
+  --line2: #a99f91;
+  --acc: #a8432b;
+  --inv: #1c1916;
+  --invfg: #f4f0e8;
+  --invacc: #e07a5f;
+  --backdrop: rgba(10, 9, 8, 0.9);
+  scrollbar-color: var(--line2) transparent;
+}
+
+:root[data-lang="zh"] {
+  --fs: 1;
+  --ls: 1;
+}
+
+:root[data-lang="en"] {
+  --fs: 0.86;
+  --ls: 0.45;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+}
+
+:root[data-lang="ja"] {
+  --fs: 0.94;
+  --ls: 0.8;
+  --font-serif: "Noto Serif JP", "Hiragino Mincho ProN", "Cormorant Garamond", serif;
+}
+
+:root[data-lang="ko"] {
+  --fs: 0.94;
+  --ls: 0.8;
+  --font-serif: "Noto Serif KR", "AppleMyungjo", "Cormorant Garamond", serif;
+}
+
+@media (max-width: 560px) {
+  :root {
+    --container-pad: 20px;
+  }
+
+  :root[data-lang="en"] {
+    --fs: 0.74;
+  }
+}
