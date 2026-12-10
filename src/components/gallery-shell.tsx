@@ -355,6 +355,7 @@ export function GalleryShell({
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-20 pt-6 sm:px-8 sm:pt-7">
         {displayedWorks.length > 0 ? (
           <section
+            key={activeTab}
             aria-label={
               activeTab === 'video' ? locale.tabVideos : locale.tabPhotos
             }
