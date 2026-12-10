@@ -1,12 +1,16 @@
-project: alexselin-works - Local pixel-faithful replica of https://www.alexselin.com/works/
-stack: Vite 6 + React 19 + TypeScript 5 + Native HTML5 Dialog + CSS Custom Properties
+project: FRAME - Minimalist monochrome Next.js visual and prompt archive backed by Neon Postgres and Cloudflare R2 CDN
+stack: Next.js 15 (App Router) + React 19 + TypeScript 5 + Tailwind CSS v4 + shadcn/ui (Radix) + Motion + Neon Postgres + Cloudflare R2/S3
 directory:
-  src/: Frontend application source (5 subdirectories: components/, data/, hooks/, styles/, types/)
-  data/: Scraped portfolio JSON payloads, design specification, asset manifests, and live reference screenshots
-  public/: Static assets served at /assets/ (works media, site icons, local fonts)
-  scripts/: Crawler and Google Drive upload automation scripts
+  src/: Next.js App Router pages, API route handlers, FRAME monochrome shadcn/ui studio components, dual-mode data layer, i18n, and TypeScript contracts (4 subdirectories: app/, components/, lib/, types/)
+  db/: PostgreSQL schema DDL and indexes for works and work_prompts tables
+  data/: Archive JSON payloads, asset/Drive/CDN manifests, and reference captures
+  public/: Local static asset mirror served at /assets/ when NEXT_PUBLIC_CDN_BASE_URL is unset
+  scripts/: Archive crawler, Google Drive uploader, Neon Postgres seeder, and R2/S3 CDN synchronizer
 config:
-  package.json: Dependencies and npm scripts (dev, typecheck, build, preview)
-  tsconfig.json: Strict TypeScript compiler configuration with @/* path alias
-  vite.config.ts: Vite build config with localDataPlugin bridging data/*.json into dev, preview, and dist/data/
-  index.html: HTML5 entry document with dark/paper anti-FOUC bootstrap script
+  package.json: Dependencies and scripts (dev, build, start, typecheck, db:seed, cdn:sync)
+  next.config.ts: Next.js configuration with unoptimized images for direct local/CDN delivery
+  tsconfig.json: Strict TypeScript configuration with Next.js plugin and @/* path alias
+  postcss.config.mjs: Tailwind CSS v4 PostCSS plugin configuration
+  components.json: shadcn/ui New York Zinc registry and alias configuration
+  neon.ts: Neon CLI project and branch lifecycle configuration
+  .env.example: Environment variable template for Neon DATABASE_URL and R2/S3 CDN settings
