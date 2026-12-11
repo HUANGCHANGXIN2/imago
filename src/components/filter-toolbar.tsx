@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 react、motion/react、lucide-react、src/lib/i18n.ts、src/components/ui/* 与 src/types/portfolio.ts
- * [OUTPUT]: 导出 FilterToolbar 粘性控制栏（极简 2 项 图片/视频 分段切换 + 桌面 3/4/5 列密度切换 + 排序菜单，无冗余顶线且仅在吸顶滚动时浮现微弱底线）与 MediaTab 类型
+ * [OUTPUT]: 导出 FilterToolbar 粘性控制栏（极简 2 项 图片/视频 分段切换 + 桌面 3/4/5 列密度切换 + 排序菜单，无硬分割线且仅在吸顶滚动时浮现柔和阴影）与 MediaTab 类型
  * [POS]: src/components 的主画廊控制条，同步 #video / #photo URL hash
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -122,10 +122,10 @@ export function FilterToolbar({
       <div ref={sentinelRef} aria-hidden="true" className="h-px w-full" />
       <div
         className={cn(
-          'sticky top-14 z-30 border-b transition-[background-color,border-color,box-shadow] duration-200',
+          'sticky top-14 z-30 transition-[background-color,box-shadow] duration-200',
           isStuck
-            ? 'border-border/55 bg-background/85 shadow-[0_1px_12px_rgba(0,0,0,0.03)] backdrop-blur-md dark:shadow-none'
-            : 'border-transparent bg-background/95'
+            ? 'bg-background/85 shadow-[0_6px_18px_-6px_rgba(0,0,0,0.07)] backdrop-blur-md dark:shadow-[0_8px_22px_-6px_rgba(0,0,0,0.55)]'
+            : 'bg-background/95'
         )}
       >
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-2.5 sm:px-8">
