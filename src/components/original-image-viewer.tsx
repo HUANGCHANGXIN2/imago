@@ -1,6 +1,6 @@
 /**
- * [INPUT]: 依赖 react、react-dom、motion/react、lucide-react、src/components/providers.tsx 与 src/types/portfolio.ts
- * [OUTPUT]: 导出 OriginalImageViewer 小红书风格全屏原图预览层（适度高斯模糊背景、zoom-out 指针、底部悬浮胶囊工具栏：切图/缩放百分比/1:1原始尺寸与适应页面切换/旋转/下载）
+ * [INPUT]: 依赖 react、react-dom、motion/react、lucide-react、src/components/ui/tooltip.tsx、src/components/providers.tsx 与 src/types/portfolio.ts
+ * [OUTPUT]: 导出 OriginalImageViewer 小红书风格全屏原图预览层（适度高斯模糊背景、zoom-out 指针、带悬浮提示的底部药丸工具栏：切图/缩放百分比/1:1原始尺寸与适应页面切换/旋转/下载）
  * [POS]: src/components 的独立原图检视器，由 WorkMediaStage 点击图片时通过 Portal 触发
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -15,11 +15,15 @@ import {
   Download,
   Minimize2,
   RotateCwSquare,
-  Scan,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
 import { useAppContext } from '@/components/providers';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import type { WorkMediaItem } from '@/types/portfolio';
 
 interface OriginalImageViewerProps {
@@ -371,7 +375,7 @@ export function OriginalImageViewer({
             />
           </div>
 
-          {/* Xiaohongshu-style Bottom Floating Control Pill */}
+          {/* Xiaohongshu-style Bottom Floating Control Pill with hover tooltips */}
           <div
             onClick={(e) => e.stopPropagation()}
             onPointerDown={(e) => e.stopPropagation()}
@@ -380,25 +384,39 @@ export function OriginalImageViewer({
             {/* Slide Prev / Counter / Next */}
             {totalSlides > 1 && (
               <>
-                <button
-                  type="button"
-                  aria-label={locale.prevSlide}
-                  onClick={handleViewerPrev}
-                  className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/12 hover:text-white"
-                >
-                  <ChevronLeft className="size-4" aria-hidden="true" />
-                </button>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      aria-label={locale.prevSlide}
+                      onClick={handleViewerPrev}
+                      className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/12 hover:text-white"
+                    >
+                      <ChevronLeft className="size-4" aria-hidden="true" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" sideOffset={10} className="z-[90]">
+                    {locale.prevSlide}
+                  </TooltipContent>
+                </Tooltip>
                 <span className="min-w-[2.4rem] text-center font-mono text-xs tabular-nums text-white/90 select-none">
                   {viewerIndex + 1}/{totalSlides}
                 </span>
-                <button
-                  type="button"
-                  aria-label={locale.nextSlide}
-                  onClick={handleViewerNext}
-                  className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/12 hover:text-white"
-                >
-                  <ChevronRight className="size-4" aria-hidden="true" />
-                </button>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      aria-label={locale.nextSlide}
+                      onClick={handleViewerNext}
+                      className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/12 hover:text-white"
+                    >
+                      <ChevronRight className="size-4" aria-hidden="true" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" sideOffset={10} className="z-[90]">
+                    {locale.nextSlide}
+                  </TooltipContent>
+                </Tooltip>
                 <span
                   aria-hidden="true"
                   className="mx-1.5 h-3.5 w-px bg-white/18"
@@ -406,43 +424,73 @@ export function OriginalImageViewer({
               </>
             )}
 
-            {/* Zoom Out / Percentage / Zoom In / Actual-vs-Fit Toggle */}
-            <button
-              type="button"
-              title={locale.zoomOut}
-              aria-label={locale.zoomOut}
-              disabled={activeScale <= MIN_SCALE + 0.01}
-              onClick={handleZoomOut}
-              className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/12 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
-            >
-              <ZoomOut className="size-4" aria-hidden="true" />
-            </button>
+            {/* Zoom Out / Percentage / Zoom In / 1:1 Actual-vs-Fit Toggle */}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="inline-flex">
+                  <button
+                    type="button"
+                    aria-label={locale.zoomOut}
+                    disabled={activeScale <= MIN_SCALE + 0.01}
+                    onClick={handleZoomOut}
+                    className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/12 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
+                  >
+                    <ZoomOut className="size-4" aria-hidden="true" />
+                  </button>
+                </span>
+              </TooltipTrigger>
+              <TooltipContent side="top" sideOffset={10} className="z-[90]">
+                {locale.zoomOut}
+              </TooltipContent>
+            </Tooltip>
+
             <span className="min-w-[3rem] text-center font-mono text-xs tabular-nums text-white/90 select-none">
               {displayPercent}%
             </span>
-            <button
-              type="button"
-              title={locale.zoomIn}
-              aria-label={locale.zoomIn}
-              disabled={activeScale >= MAX_SCALE - 0.01}
-              onClick={handleZoomIn}
-              className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/12 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
-            >
-              <ZoomIn className="size-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              title={isAtActualSize ? locale.fitToPage : locale.actualSize}
-              aria-label={isAtActualSize ? locale.fitToPage : locale.actualSize}
-              onClick={handleToggleActualOrFit}
-              className="ml-0.5 inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/12 hover:text-white"
-            >
-              {isAtActualSize ? (
-                <Minimize2 className="size-4" aria-hidden="true" />
-              ) : (
-                <Scan className="size-4" aria-hidden="true" />
-              )}
-            </button>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="inline-flex">
+                  <button
+                    type="button"
+                    aria-label={locale.zoomIn}
+                    disabled={activeScale >= MAX_SCALE - 0.01}
+                    onClick={handleZoomIn}
+                    className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/12 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
+                  >
+                    <ZoomIn className="size-4" aria-hidden="true" />
+                  </button>
+                </span>
+              </TooltipTrigger>
+              <TooltipContent side="top" sideOffset={10} className="z-[90]">
+                {locale.zoomIn}
+              </TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={isAtActualSize ? locale.fitToPage : locale.actualSize}
+                  onClick={handleToggleActualOrFit}
+                  className="ml-0.5 inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/12 hover:text-white"
+                >
+                  {isAtActualSize ? (
+                    <Minimize2 className="size-4" aria-hidden="true" />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex h-[17px] items-center justify-center rounded-[4px] border border-current px-[3px] font-mono text-[9px] font-semibold leading-none tracking-tighter"
+                    >
+                      1:1
+                    </span>
+                  )}
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="top" sideOffset={10} className="z-[90]">
+                {isAtActualSize ? locale.fitToPage : locale.actualSize}
+              </TooltipContent>
+            </Tooltip>
 
             <span
               aria-hidden="true"
@@ -450,25 +498,40 @@ export function OriginalImageViewer({
             />
 
             {/* Rotate + Download */}
-            <button
-              type="button"
-              title={locale.rotateImage}
-              aria-label={locale.rotateImage}
-              onClick={handleRotate}
-              className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/12 hover:text-white"
-            >
-              <RotateCwSquare className="size-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              title={locale.downloadImage}
-              aria-label={locale.downloadImage}
-              disabled={downloading}
-              onClick={handleDownload}
-              className="ml-0.5 inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/12 hover:text-white disabled:opacity-45"
-            >
-              <Download className="size-4" aria-hidden="true" />
-            </button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={locale.rotateImage}
+                  onClick={handleRotate}
+                  className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/12 hover:text-white"
+                >
+                  <RotateCwSquare className="size-4" aria-hidden="true" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="top" sideOffset={10} className="z-[90]">
+                {locale.rotateImage}
+              </TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="inline-flex">
+                  <button
+                    type="button"
+                    aria-label={locale.downloadImage}
+                    disabled={downloading}
+                    onClick={handleDownload}
+                    className="ml-0.5 inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/12 hover:text-white disabled:opacity-45"
+                  >
+                    <Download className="size-4" aria-hidden="true" />
+                  </button>
+                </span>
+              </TooltipTrigger>
+              <TooltipContent side="top" sideOffset={10} className="z-[90]">
+                {locale.downloadImage}
+              </TooltipContent>
+            </Tooltip>
           </div>
         </motion.div>
       )}
