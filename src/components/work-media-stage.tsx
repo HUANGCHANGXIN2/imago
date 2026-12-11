@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 react、react-dom、motion/react、lucide-react、src/components/providers.tsx、src/lib/utils.ts 与 src/types/portfolio.ts
- * [OUTPUT]: 导出 WorkMediaStage 小红书风格全铺满媒体画布组件（无闪白同步切换、点击图片全屏查看原图、微缩 LQIP 高斯模糊渐显、悬停圆形切换钮、无底极简圆点与视频播放）
+ * [OUTPUT]: 导出 WorkMediaStage 小红书风格全铺满媒体画布组件（无闪白鼠标/触控拖拽滑动、点击图片毛玻璃高斯模糊全屏看原图、微缩 LQIP 高斯模糊渐显、悬停圆形切换钮、无底极简圆点与视频播放）
  * [POS]: src/components 的共享媒体展示舞台，被 WorkLightbox 与 WorkDetailView 共同复用以保证双端视觉同构
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -55,6 +55,7 @@ interface SlideFrameProps {
   fallbackTitle: string;
   fallbackWidth: number;
   fallbackHeight: number;
+  isDraggable: boolean;
   onDecoded: (slide: WorkMediaItem) => void;
   onInspectOriginal: () => void;
 }
@@ -64,6 +65,7 @@ function SlideFrame({
   fallbackTitle,
   fallbackWidth,
   fallbackHeight,
+  isDraggable,
   onDecoded,
   onInspectOriginal,
 }: SlideFrameProps) {
@@ -96,7 +98,12 @@ function SlideFrame({
   return (
     <div
       onClick={onInspectOriginal}
-      className="relative h-full w-full cursor-zoom-in overflow-hidden"
+      className={cn(
+        'relative h-full w-full overflow-hidden',
+        isDraggable
+          ? 'cursor-grab active:cursor-grabbing'
+          : 'cursor-zoom-in'
+      )}
     >
       <img
         ref={imgRef}
@@ -130,8 +137,9 @@ export function WorkMediaStage({
   className,
 }: WorkMediaStageProps) {
   const { locale } = useAppContext();
-  const touchStartX = useRef<number | null>(null);
   const wheelLockRef = useRef<number>(0);
+  const didDragRef = useRef<boolean>(false);
+  const dragResetTimerRef = useRef<number | null>(null);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [lastLoadedSlide, setLastLoadedSlide] = useState<WorkMediaItem | null>(
     null
@@ -195,10 +203,21 @@ export function WorkMediaStage({
   }, []);
 
   const handleInspectOriginal = useCallback(() => {
+    if (didDragRef.current) return;
     if (!work.isVideo && activeSlide?.url) {
       setZoomOpen(true);
     }
   }, [work.isVideo, activeSlide?.url]);
+
+  useEffect(() => {
+    return () => {
+      if (dragResetTimerRef.current !== null) {
+        window.clearTimeout(dragResetTimerRef.current);
+      }
+    };
+  }, []);
+
+  const canSlide = !work.isVideo && totalSlides > 1;
 
   const stageWidth = activeSlide?.width || work.coverWidth || 900;
   const stageHeight = activeSlide?.height || work.coverHeight || 1200;
@@ -215,25 +234,10 @@ export function WorkMediaStage({
           'group/stage relative h-full w-full min-h-0 min-w-0 overflow-hidden bg-muted/60 text-foreground select-none touch-pan-y dark:bg-zinc-950 dark:text-zinc-50',
           className
         )}
-        onTouchStart={(e) => {
-          touchStartX.current = e.touches[0]?.clientX ?? null;
-        }}
-        onTouchEnd={(e) => {
-          if (touchStartX.current === null || work.isVideo || totalSlides <= 1) {
-            return;
-          }
-          const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
-          const delta = endX - touchStartX.current;
-          touchStartX.current = null;
-          if (Math.abs(delta) > 40) {
-            if (delta > 0) onPrev();
-            else onNext();
-          }
-        }}
         onWheel={
           enableWheel
             ? (e) => {
-                if (work.isVideo || totalSlides <= 1) return;
+                if (!canSlide) return;
                 if (Math.abs(e.deltaX) < 32) return;
                 const now = Date.now();
                 if (now - wheelLockRef.current < 320) return;
@@ -295,7 +299,7 @@ export function WorkMediaStage({
                   />
                 )}
 
-              {/* Simultaneous edge-to-edge horizontal push transition (zero white flash gap) */}
+              {/* Simultaneous edge-to-edge horizontal push + mouse/touch drag-to-slide */}
               <AnimatePresence initial={false} custom={direction}>
                 {activeSlide?.url && (
                   <motion.div
@@ -305,6 +309,32 @@ export function WorkMediaStage({
                     initial="enter"
                     animate="center"
                     exit="exit"
+                    drag={canSlide ? 'x' : false}
+                    dragConstraints={{ left: 0, right: 0 }}
+                    dragElastic={0.45}
+                    dragDirectionLock
+                    onDragStart={() => {
+                      didDragRef.current = true;
+                      if (dragResetTimerRef.current !== null) {
+                        window.clearTimeout(dragResetTimerRef.current);
+                        dragResetTimerRef.current = null;
+                      }
+                    }}
+                    onDragEnd={(_, info) => {
+                      const swipedNext =
+                        info.offset.x < -50 || info.velocity.x < -380;
+                      const swipedPrev =
+                        info.offset.x > 50 || info.velocity.x > 380;
+                      if (swipedNext) {
+                        onNext();
+                      } else if (swipedPrev) {
+                        onPrev();
+                      }
+                      dragResetTimerRef.current = window.setTimeout(() => {
+                        didDragRef.current = false;
+                        dragResetTimerRef.current = null;
+                      }, 120);
+                    }}
                     transition={{
                       duration: 0.28,
                       ease: [0.22, 1, 0.36, 1],
@@ -316,6 +346,7 @@ export function WorkMediaStage({
                       fallbackTitle={work.displayTitle}
                       fallbackWidth={work.coverWidth}
                       fallbackHeight={work.coverHeight}
+                      isDraggable={canSlide}
                       onDecoded={handleSlideDecoded}
                       onInspectOriginal={handleInspectOriginal}
                     />
@@ -407,7 +438,7 @@ export function WorkMediaStage({
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.18, ease: 'easeOut' }}
                 onClick={() => setZoomOpen(false)}
-                className="fixed inset-0 z-[80] flex cursor-zoom-out items-center justify-center bg-black/92 p-4 backdrop-blur-md sm:p-8"
+                className="fixed inset-0 z-[80] flex cursor-zoom-out items-center justify-center bg-white/75 p-4 backdrop-blur-2xl dark:bg-zinc-950/75 sm:p-8"
               >
                 {/* Top-right controls: open raw URL in new tab + close */}
                 <div
@@ -419,7 +450,7 @@ export function WorkMediaStage({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={locale.openOriginal}
-                    className="inline-flex size-9 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/75"
+                    className="inline-flex size-9 items-center justify-center rounded-full border border-border/80 bg-background/80 text-foreground shadow-sm backdrop-blur-md transition-colors hover:bg-background dark:border-white/15 dark:bg-zinc-900/75 dark:text-white dark:hover:bg-zinc-900"
                   >
                     <ExternalLink className="size-4" aria-hidden="true" />
                   </a>
@@ -427,7 +458,7 @@ export function WorkMediaStage({
                     type="button"
                     aria-label={locale.close}
                     onClick={() => setZoomOpen(false)}
-                    className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/75"
+                    className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-border/80 bg-background/80 text-foreground shadow-sm backdrop-blur-md transition-colors hover:bg-background dark:border-white/15 dark:bg-zinc-900/75 dark:text-white dark:hover:bg-zinc-900"
                   >
                     <X className="size-4" aria-hidden="true" />
                   </button>
@@ -443,7 +474,7 @@ export function WorkMediaStage({
                         e.stopPropagation();
                         onPrev();
                       }}
-                      className="fixed left-4 top-1/2 z-10 inline-flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/45 text-white backdrop-blur-md transition-all hover:scale-105 hover:bg-black/75"
+                      className="fixed left-4 top-1/2 z-10 inline-flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border/80 bg-background/80 text-foreground shadow-sm backdrop-blur-md transition-all hover:scale-105 hover:bg-background dark:border-white/15 dark:bg-zinc-900/75 dark:text-white dark:hover:bg-zinc-900"
                     >
                       <ChevronLeft className="size-4" aria-hidden="true" />
                     </button>
@@ -454,7 +485,7 @@ export function WorkMediaStage({
                         e.stopPropagation();
                         onNext();
                       }}
-                      className="fixed right-4 top-1/2 z-10 inline-flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/45 text-white backdrop-blur-md transition-all hover:scale-105 hover:bg-black/75"
+                      className="fixed right-4 top-1/2 z-10 inline-flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border/80 bg-background/80 text-foreground shadow-sm backdrop-blur-md transition-all hover:scale-105 hover:bg-background dark:border-white/15 dark:bg-zinc-900/75 dark:text-white dark:hover:bg-zinc-900"
                     >
                       <ChevronRight className="size-4" aria-hidden="true" />
                     </button>
@@ -471,7 +502,7 @@ export function WorkMediaStage({
                   transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                   draggable={false}
                   onClick={() => setZoomOpen(false)}
-                  className="max-h-[92dvh] max-w-[94vw] cursor-zoom-out select-none object-contain"
+                  className="max-h-[92dvh] max-w-[94vw] cursor-zoom-out select-none rounded-lg object-contain shadow-2xl"
                 />
               </motion.div>
             )}

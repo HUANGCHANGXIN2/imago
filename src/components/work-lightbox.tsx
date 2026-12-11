@@ -158,7 +158,7 @@ export function WorkLightbox({
       <AnimatePresence>
         {work && (
           <DialogPrimitive.Portal forceMount>
-            {/* Translucent dimmed backdrop with smooth fade */}
+            {/* Xiaohongshu-style frosted Gaussian blur backdrop (no opaque black) */}
             <DialogPrimitive.Overlay asChild forceMount>
               <motion.div
                 key="lightbox-backdrop"
@@ -166,7 +166,7 @@ export function WorkLightbox({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.22, ease: 'easeOut' }}
-                className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[3px] overscroll-contain dark:bg-black/55"
+                className="fixed inset-0 z-50 bg-white/55 backdrop-blur-2xl overscroll-contain dark:bg-zinc-950/60"
               />
             </DialogPrimitive.Overlay>
 
@@ -179,7 +179,7 @@ export function WorkLightbox({
               exit={{ opacity: 0, scale: 0.9 }}
               transition={{ duration: 0.18, ease: 'easeOut' }}
               onClick={onClose}
-              className="fixed left-4 top-4 z-[60] hidden size-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/35 text-white backdrop-blur-md transition-all hover:scale-105 hover:bg-black/60 sm:inline-flex"
+              className="fixed left-4 top-4 z-[60] hidden size-9 cursor-pointer items-center justify-center rounded-full border border-border/80 bg-background/80 text-foreground shadow-sm backdrop-blur-md transition-all hover:scale-105 hover:bg-background dark:border-white/15 dark:bg-zinc-900/75 dark:text-white dark:hover:bg-zinc-900 sm:inline-flex"
             >
               <X className="size-4" aria-hidden="true" />
             </motion.button>
