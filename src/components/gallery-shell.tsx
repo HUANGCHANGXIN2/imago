@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 react、motion/react、lucide-react、src/lib/i18n.ts、src/components/* 与 src/types/portfolio.ts
- * [OUTPUT]: 导出 GalleryShell 主画廊工作室视图（命令搜索顶栏、极简编辑部 Masthead、图片/视频 2 项切换、最短列均衡瀑布流、3/4/5 列密度与排序、卡片原点 FLIP 灯箱）
+ * [OUTPUT]: 导出 GalleryShell 主画廊工作室视图（极简顶栏、编辑部 Masthead、图片/视频 2 项切换、最短列均衡瀑布流、3/4/5 列密度与排序、卡片原点 FLIP 灯箱）
  * [POS]: src/components 的 /works 主路由交互控制器，承接 SSR 首屏作品数据并提供零刷新切换体验
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUp, Search, X } from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 import { useAppContext } from '@/components/providers';
 import { SiteHeader } from '@/components/site-header';
 import {
@@ -23,8 +23,6 @@ import {
 } from '@/components/work-card';
 import { WorkLightbox } from '@/components/work-lightbox';
 import { SiteFooter } from '@/components/site-footer';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { BRAND_NAME } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type {
@@ -88,7 +86,6 @@ export function GalleryShell({
 }: GalleryShellProps) {
   const { locale } = useAppContext();
   const [activeTab, setActiveTab] = useState<MediaTab>('photo');
-  const [searchQuery, setSearchQuery] = useState('');
   const [density, setDensity] = useState<GridDensity>(4);
   const [sortMode, setSortMode] = useState<SortMode>('archive');
   const [activeWorkSlug, setActiveWorkSlug] = useState<string | null>(null);
@@ -161,26 +158,9 @@ export function GalleryShell({
   }, [activeWorkSlug]);
 
   const displayedWorks = useMemo(() => {
-    let base = initialWorks.filter((w) =>
+    const base = initialWorks.filter((w) =>
       activeTab === 'video' ? w.isVideo : !w.isVideo
     );
-
-    const q = searchQuery.trim().toLowerCase();
-    if (q) {
-      base = base.filter((w) => {
-        const tagNames = w.tags
-          .map((t) => locale.tags[t]?.toLowerCase() ?? t)
-          .join(' ');
-        return (
-          w.displayTitle.toLowerCase().includes(q) ||
-          w.title.toLowerCase().includes(q) ||
-          w.slug.toLowerCase().includes(q) ||
-          w.date.toLowerCase().includes(q) ||
-          String(w.no).includes(q) ||
-          tagNames.includes(q)
-        );
-      });
-    }
 
     if (sortMode === 'archive') {
       return base;
@@ -203,12 +183,12 @@ export function GalleryShell({
       });
     }
     return sorted;
-  }, [initialWorks, activeTab, searchQuery, sortMode, locale.tags]);
+  }, [initialWorks, activeTab, sortMode]);
 
-  // Reset progressive batch window when switching tab, search, or sort
+  // Reset progressive batch window when switching tab or sort
   useEffect(() => {
     setVisibleCount(INITIAL_BATCH_SIZE);
-  }, [activeTab, searchQuery, sortMode]);
+  }, [activeTab, sortMode]);
 
   const hasMoreToRender = visibleCount < displayedWorks.length;
 
@@ -306,13 +286,9 @@ export function GalleryShell({
       </a>
 
       <SiteHeader
-        showSearch
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
         onResetFilters={() => {
           handleCloseWork();
           handleSelectTab('photo');
-          setSearchQuery('');
           setSortMode('archive');
         }}
       />
@@ -331,32 +307,6 @@ export function GalleryShell({
             {locale.mastheadSubtitle}
           </p>
         </div>
-
-        {/* Mobile-only Search Input (< md) */}
-        <search className="relative mt-4 md:hidden">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <Input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={locale.searchPlaceholder}
-            aria-label={locale.searchAriaLabel}
-            className="h-9 w-full pl-9 pr-8 text-xs"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              aria-label={locale.clearSearch}
-              onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer text-muted-foreground hover:text-foreground"
-            >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          )}
-        </search>
       </section>
 
       {/* Sticky 2-Tab Photos/Videos + Density + Sort Control Bar */}
@@ -373,54 +323,34 @@ export function GalleryShell({
 
       {/* Main Masonry Waterfall Gallery */}
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-20 pt-6 sm:px-8 sm:pt-7">
-        {displayedWorks.length > 0 ? (
-          <>
-            <section
-              key={`${activeTab}-${columnCount}`}
-              aria-label={
-                activeTab === 'video' ? locale.tabVideos : locale.tabPhotos
-              }
-              className={cn('flex items-start', DENSITY_GAP_CLASS[density])}
+        <section
+          key={`${activeTab}-${columnCount}`}
+          aria-label={
+            activeTab === 'video' ? locale.tabVideos : locale.tabPhotos
+          }
+          className={cn('flex items-start', DENSITY_GAP_CLASS[density])}
+        >
+          {masonryColumns.map((colItems, colIdx) => (
+            <div
+              key={`col-${colIdx}`}
+              className={cn(
+                'flex min-w-0 flex-1 flex-col',
+                DENSITY_GAP_CLASS[density]
+              )}
             >
-              {masonryColumns.map((colItems, colIdx) => (
-                <div
-                  key={`col-${colIdx}`}
-                  className={cn(
-                    'flex min-w-0 flex-1 flex-col',
-                    DENSITY_GAP_CLASS[density]
-                  )}
-                >
-                  {colItems.map(({ work, index }) => (
-                    <WorkCard
-                      key={work.slug}
-                      work={work}
-                      index={index}
-                      onOpen={handleOpenWork}
-                    />
-                  ))}
-                </div>
+              {colItems.map(({ work, index }) => (
+                <WorkCard
+                  key={work.slug}
+                  work={work}
+                  index={index}
+                  onOpen={handleOpenWork}
+                />
               ))}
-            </section>
-            {hasMoreToRender && (
-              <div
-                ref={loadMoreRef}
-                aria-hidden="true"
-                className="h-16 w-full"
-              />
-            )}
-          </>
-        ) : (
-          <div className="flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border text-center">
-            <p className="text-sm text-muted-foreground">{locale.emptyState}</p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setSearchQuery('')}
-            >
-              {locale.resetSearch}
-            </Button>
-          </div>
+            </div>
+          ))}
+        </section>
+        {hasMoreToRender && (
+          <div ref={loadMoreRef} aria-hidden="true" className="h-16 w-full" />
         )}
       </main>
 

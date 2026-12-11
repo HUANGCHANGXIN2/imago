@@ -36,9 +36,6 @@ export interface FrameLocale {
   siteDescription: string;
   mastheadTitle: string;
   mastheadSubtitle: string;
-  searchPlaceholder: string;
-  searchAriaLabel: string;
-  clearSearch: string;
   tabPhotos: string;
   tabVideos: string;
   sortLabel: string;
@@ -71,8 +68,6 @@ export interface FrameLocale {
   prevSlide: string;
   nextSlide: string;
   close: string;
-  emptyState: string;
-  resetSearch: string;
   backToTop: string;
   footerNote: string;
   tags: Record<string, string>;
@@ -83,10 +78,7 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     siteTitle: 'FRAME｜光影与提示词档案',
     siteDescription: '极简黑白摄影画廊与结构化提示词档案，收录写实人像影像与动态视频。',
     mastheadTitle: '光影与提示词档案',
-    mastheadSubtitle: '结构化收录写实人像影像、动态视频与创作提示词，支持即时检索与极速预览。',
-    searchPlaceholder: '搜索标题、编号或日期...',
-    searchAriaLabel: '搜索作品档案',
-    clearSearch: '清除搜索',
+    mastheadSubtitle: '结构化收录写实人像影像、动态视频与双语创作提示词，支持沉浸预览与一键复制。',
     tabPhotos: '图片',
     tabVideos: '视频',
     sortLabel: '排序',
@@ -119,8 +111,6 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     prevSlide: '上一张',
     nextSlide: '下一张',
     close: '关闭',
-    emptyState: '当前筛选条件下暂无匹配作品。',
-    resetSearch: '重置筛选',
     backToTop: '返回顶部',
     footerNote: '© 2026 FRAME · 光影与提示词档案',
     tags: {
@@ -138,10 +128,7 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     siteTitle: 'FRAME | Visual & Prompt Archive',
     siteDescription: 'Minimalist monochrome photography archive featuring editorial portrait sets, motion reels, and structured prompts.',
     mastheadTitle: 'Visual & Prompt Archive',
-    mastheadSubtitle: 'Curated index of editorial portrait sets, motion reels, and structured prompts with instant search.',
-    searchPlaceholder: 'Search title, number, or date...',
-    searchAriaLabel: 'Search archive',
-    clearSearch: 'Clear search',
+    mastheadSubtitle: 'Curated index of editorial portrait sets, motion reels, and bilingual structured prompts.',
     tabPhotos: 'Photos',
     tabVideos: 'Videos',
     sortLabel: 'Sort',
@@ -174,8 +161,6 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     prevSlide: 'Previous slide',
     nextSlide: 'Next slide',
     close: 'Close',
-    emptyState: 'No matching works for the current filters.',
-    resetSearch: 'Reset filters',
     backToTop: 'Back to top',
     footerNote: '© 2026 FRAME · Visual & Prompt Archive',
     tags: {
@@ -193,10 +178,7 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     siteTitle: 'FRAME｜光影とプロンプトアーカイブ',
     siteDescription: 'ミニマルなモノクローム写真アーカイブ。写実ポートレート、動画、構造化プロンプトを収録。',
     mastheadTitle: '光影とプロンプトアーカイブ',
-    mastheadSubtitle: '写実ポートレート、モーション動画、構造化プロンプトを瞬時に検索・閲覧。',
-    searchPlaceholder: 'タイトル・番号・日付で検索...',
-    searchAriaLabel: 'アーカイブを検索',
-    clearSearch: '検索をクリア',
+    mastheadSubtitle: '写実ポートレート、モーション動画、バイリンガルプロンプトを収録したギャラリー。',
     tabPhotos: '写真',
     tabVideos: '動画',
     sortLabel: '並び替え',
@@ -229,8 +211,6 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     prevSlide: '前の画像',
     nextSlide: '次の画像',
     close: '閉じる',
-    emptyState: '現在の絞り込み条件に一致する作品が見つかりませんでした。',
-    resetSearch: 'フィルターをリセット',
     backToTop: 'トップへ戻る',
     footerNote: '© 2026 FRAME · Visual & Prompt Archive',
     tags: {
@@ -248,10 +228,7 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     siteTitle: 'FRAME｜비주얼 & 프롬프트 아카이브',
     siteDescription: '미니멀 모노크롬 사진 갤러리 및 구조화된 프롬프트 아카이브.',
     mastheadTitle: '비주얼 & 프롬프트 아카이브',
-    mastheadSubtitle: '인물 화보 시리즈, 모션 비디오, 구조화된 프롬프트를 한눈에 탐색하고 검색하세요.',
-    searchPlaceholder: '제목, 번호, 날짜 검색...',
-    searchAriaLabel: '아카이브 검색',
-    clearSearch: '검색 지우기',
+    mastheadSubtitle: '인물 화보 시리즈, 모션 비디오, 이중 언어 구조화 프롬프트를 한눈에 감상하세요.',
     tabPhotos: '사진',
     tabVideos: '비디오',
     sortLabel: '정렬',
@@ -284,8 +261,6 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     prevSlide: '이전 사진',
     nextSlide: '다음 사진',
     close: '닫기',
-    emptyState: '현재 필터 조건에 맞는 작품이 없습니다.',
-    resetSearch: '필터 초기화',
     backToTop: '맨 위로',
     footerNote: '© 2026 FRAME · Visual & Prompt Archive',
     tags: {

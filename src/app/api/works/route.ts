@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 next/server 与 src/lib/data-source.ts 的 queryWorks
- * [OUTPUT]: 导出 GET /api/works 路由处理器，支持 tag/hasPrompt/promptSource/isVideo/q/limit/offset 筛选且严格剥离 prompt 正文
+ * [OUTPUT]: 导出 GET /api/works 路由处理器，支持 tag/hasPrompt/promptSource/isVideo/limit/offset 筛选且严格剥离 prompt 正文
  * [POS]: src/app/api/works 的作品列表 API 端点
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -31,7 +31,6 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = request.nextUrl;
     const tag = searchParams.get('tag')?.trim() || undefined;
-    const q = searchParams.get('q')?.trim() || undefined;
     const hasPrompt = parseOptionalBool(searchParams.get('hasPrompt'));
     const promptSource = parsePromptSource(searchParams.get('promptSource'));
     const isVideo = parseOptionalBool(searchParams.get('isVideo'));
@@ -40,7 +39,6 @@ export async function GET(request: NextRequest) {
 
     const payload = await queryWorks({
       tag,
-      q,
       hasPrompt,
       promptSource,
       isVideo,

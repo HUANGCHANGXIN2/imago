@@ -108,7 +108,6 @@ export interface WorksQueryOptions {
   hasPrompt?: boolean;
   promptSource?: PromptSource;
   isVideo?: boolean;
-  q?: string;
   limit?: number;
   offset?: number;
 }
@@ -414,19 +413,6 @@ function applyQueryFilter(
   if (opts.tag) {
     const targetTag = opts.tag.trim().toLowerCase();
     result = result.filter((item) => item.tags.includes(targetTag));
-  }
-  if (opts.q) {
-    const query = opts.q.trim().toLowerCase();
-    if (query) {
-      result = result.filter(
-        (item) =>
-          item.displayTitle.toLowerCase().includes(query) ||
-          item.title.toLowerCase().includes(query) ||
-          item.slug.toLowerCase().includes(query) ||
-          item.date.toLowerCase().includes(query) ||
-          item.tags.some((t) => t.toLowerCase().includes(query))
-      );
-    }
   }
 
   return result;
