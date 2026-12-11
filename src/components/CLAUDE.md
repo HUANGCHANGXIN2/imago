@@ -4,7 +4,7 @@ parent: src/CLAUDE.md
 members:
   frame-logo.tsx: Geometric minimalist inline SVG viewfinder mark for FRAME
   providers.tsx: Client root context combining MotionConfig (reducedMotion), TooltipProvider, system-aware frame-theme, frame-lang, and ToastFloating
-  site-header.tsx: 56px sticky shadow-elevated header with left FRAME logo and right-aligned 4-language menu and morphing Sun/Moon switch
+  site-header.tsx: 56px sticky flat frosted header with left FRAME logo and right-aligned 4-language menu and morphing Sun/Moon switch
   filter-toolbar.tsx: Non-sticky 2-tab Photos/Videos segmented control with Motion layoutId pill, desktop 3/4/5-col density switcher, and sort dropdown
   work-card.tsx: Natural-aspect waterfall card with Xiaohongshu-style micro-LQIP Gaussian blur-up preloading, below-fold content-visibility deferral, DOMRect FLIP origin reporting, and video-only play badge
   work-media-stage.tsx: Shared full-bleed Xiaohongshu-style media stage with zero-flash sync slide push, decoded image cache, LQIP blur-up, compact hover-reveal arrows & counter, fixed-size pagination dots, and video player

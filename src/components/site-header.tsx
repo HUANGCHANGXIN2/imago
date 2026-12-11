@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 react、next/link、motion/react、lucide-react、src/lib/i18n.ts、src/components/frame-logo.tsx、src/components/providers.tsx 与 src/components/ui/*
- * [OUTPUT]: 导出 SiteHeader 56px 极简黑白顶栏（左侧 FRAME 几何标志、右侧四语种与明暗主题切换，柔和阴影承托）
+ * [OUTPUT]: 导出 SiteHeader 56px 极简黑白顶栏（左侧 FRAME 几何标志、右侧四语种与明暗主题切换，无边框无阴影毛玻璃）
  * [POS]: src/components 的全局顶部导航壳，复用于 /works 与 /works/[slug] 页面
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -39,7 +39,7 @@ export function SiteHeader({ onResetFilters }: SiteHeaderProps) {
   const { theme, lang, locale, toggleTheme, setLang } = useAppContext();
 
   return (
-    <header className="sticky top-0 z-40 h-14 w-full bg-background/85 shadow-[0_2px_14px_-4px_rgba(0,0,0,0.06)] backdrop-blur-md dark:shadow-[0_4px_20px_-4px_rgba(0,0,0,0.55)]">
+    <header className="sticky top-0 z-40 h-14 w-full bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-8">
         {/* Left: Geometric Brand Mark + FRAME Wordmark */}
         <Link

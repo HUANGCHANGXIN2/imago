@@ -137,7 +137,7 @@ export function FilterToolbar({
                         stiffness: 460,
                         damping: 34,
                       }}
-                      className="absolute inset-0 rounded-md bg-primary shadow-xs"
+                      className="absolute inset-0 rounded-md bg-primary"
                       aria-hidden="true"
                     />
                   )}
