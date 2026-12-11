@@ -237,39 +237,33 @@ export function WorkMediaStage({
           </>
         )}
 
-        {/* Xiaohongshu-style floating bottom pagination dots */}
+        {/* Minimalist floating pagination dots (no background capsule; fixed size, highlight-only active state) */}
         {!work.isVideo && totalSlides > 1 && (
-          <>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-16 bg-gradient-to-t from-black/35 via-black/10 to-transparent"
-            />
-            <div
-              role="tablist"
-              aria-label="Slide indicators"
-              className="absolute bottom-3.5 left-1/2 z-20 flex max-w-[85%] -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/25 px-2.5 py-1.5 backdrop-blur-md"
-            >
-              {imageSlides.map((item, idx) => {
-                const isCurrent = idx === slideIndex;
-                return (
-                  <button
-                    key={`${work.slug}-dot-${item.index ?? idx}`}
-                    type="button"
-                    role="tab"
-                    aria-selected={isCurrent}
-                    aria-label={`${work.displayTitle} ${idx + 1} / ${totalSlides}`}
-                    onClick={() => onSelectSlide(idx)}
-                    className={cn(
-                      'h-1.5 cursor-pointer rounded-full transition-all duration-200',
-                      isCurrent
-                        ? 'w-4 bg-white'
-                        : 'w-1.5 bg-white/45 hover:bg-white/80'
-                    )}
-                  />
-                );
-              })}
-            </div>
-          </>
+          <div
+            role="tablist"
+            aria-label="Slide indicators"
+            className="absolute bottom-3.5 left-1/2 z-20 flex max-w-[85%] -translate-x-1/2 items-center gap-2"
+          >
+            {imageSlides.map((item, idx) => {
+              const isCurrent = idx === slideIndex;
+              return (
+                <button
+                  key={`${work.slug}-dot-${item.index ?? idx}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={isCurrent}
+                  aria-label={`${work.displayTitle} ${idx + 1} / ${totalSlides}`}
+                  onClick={() => onSelectSlide(idx)}
+                  className={cn(
+                    'size-1.5 cursor-pointer rounded-full transition-colors duration-200',
+                    isCurrent
+                      ? 'bg-white shadow-[0_1px_3px_rgba(0,0,0,0.45)]'
+                      : 'bg-white/45 shadow-[0_1px_2px_rgba(0,0,0,0.3)] hover:bg-white/80'
+                  )}
+                />
+              );
+            })}
+          </div>
         )}
       </div>
     </div>
