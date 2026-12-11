@@ -251,8 +251,8 @@ export function WorkLightbox({
                     direction={direction}
                     onPrev={goPrev}
                     onNext={goNext}
-                    onSelectSlide={(idx) => {
-                      setDirection(idx > slideIndex ? 1 : -1);
+                    onSelectSlide={(idx, instant) => {
+                      setDirection(instant ? 0 : idx > slideIndex ? 1 : -1);
                       setSlideIndex(idx);
                     }}
                     enableWheel

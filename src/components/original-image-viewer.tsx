@@ -26,14 +26,11 @@ interface OriginalImageViewerProps {
   open: boolean;
   workSlug: string;
   workTitle: string;
-  slide: WorkMediaItem | undefined;
-  slideIndex: number;
-  totalSlides: number;
+  slides: WorkMediaItem[];
+  initialIndex: number;
   fallbackWidth?: number;
   fallbackHeight?: number;
-  onPrev: () => void;
-  onNext: () => void;
-  onClose: () => void;
+  onClose: (finalIndex: number) => void;
 }
 
 const MIN_SCALE = 0.2;
@@ -68,16 +65,17 @@ export function OriginalImageViewer({
   open,
   workSlug,
   workTitle,
-  slide,
-  slideIndex,
-  totalSlides,
+  slides,
+  initialIndex,
   fallbackWidth = 900,
   fallbackHeight = 1200,
-  onPrev,
-  onNext,
   onClose,
 }: OriginalImageViewerProps) {
   const { locale } = useAppContext();
+  const [viewerIndex, setViewerIndex] = useState(initialIndex);
+  const totalSlides = slides.length;
+  const slide = slides[viewerIndex] ?? slides[0];
+
   const [naturalSize, setNaturalSize] = useState<{ w: number; h: number }>({
     w: slide?.width || fallbackWidth,
     h: slide?.height || fallbackHeight,
@@ -112,7 +110,14 @@ export function OriginalImageViewer({
     return () => window.removeEventListener('resize', onResize);
   }, [open]);
 
-  // Reset transform state when opening or changing slide
+  // Sync starting slide index only when viewer opens
+  useEffect(() => {
+    if (open) {
+      setViewerIndex(initialIndex);
+    }
+  }, [open, initialIndex]);
+
+  // Reset transform state when opening or changing slide inside viewer
   useEffect(() => {
     if (!open) return;
     setNaturalSize({
@@ -123,6 +128,20 @@ export function OriginalImageViewer({
     setMode('fit');
     setPan({ x: 0, y: 0 });
   }, [open, slide?.url, slide?.width, slide?.height, fallbackWidth, fallbackHeight]);
+
+  const handleViewerPrev = useCallback(() => {
+    if (totalSlides <= 1) return;
+    setViewerIndex((prev) => (prev - 1 + totalSlides) % totalSlides);
+  }, [totalSlides]);
+
+  const handleViewerNext = useCallback(() => {
+    if (totalSlides <= 1) return;
+    setViewerIndex((prev) => (prev + 1) % totalSlides);
+  }, [totalSlides]);
+
+  const handleCloseViewer = useCallback(() => {
+    onClose(viewerIndex);
+  }, [onClose, viewerIndex]);
 
   const fitScale = computeFitScale(
     naturalSize.w,
@@ -171,7 +190,7 @@ export function OriginalImageViewer({
   const handleDownload = useCallback(async () => {
     if (!slide?.url || downloading) return;
     setDownloading(true);
-    const filename = getDownloadFilename(workSlug, slideIndex, slide.url);
+    const filename = getDownloadFilename(workSlug, viewerIndex, slide.url);
     try {
       const response = await fetch(slide.url);
       if (!response.ok) throw new Error('Download failed');
@@ -196,16 +215,28 @@ export function OriginalImageViewer({
     } finally {
       setDownloading(false);
     }
-  }, [slide?.url, downloading, workSlug, slideIndex]);
+  }, [slide?.url, downloading, workSlug, viewerIndex]);
 
-  // Capture Escape so closing original viewer never closes the parent work lightbox
+  // Capture Escape & Arrow keys so viewer navigation never leaks to the underlying modal
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
-        onClose();
+        handleCloseViewer();
+        return;
+      }
+      if (totalSlides > 1 && e.key === 'ArrowLeft') {
+        e.preventDefault();
+        e.stopPropagation();
+        handleViewerPrev();
+        return;
+      }
+      if (totalSlides > 1 && e.key === 'ArrowRight') {
+        e.preventDefault();
+        e.stopPropagation();
+        handleViewerNext();
         return;
       }
       if (e.key === '+' || e.key === '=') {
@@ -225,7 +256,16 @@ export function OriginalImageViewer({
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [open, onClose, handleZoomIn, handleZoomOut, handleRotate]);
+  }, [
+    open,
+    totalSlides,
+    handleCloseViewer,
+    handleViewerPrev,
+    handleViewerNext,
+    handleZoomIn,
+    handleZoomOut,
+    handleRotate,
+  ]);
 
   if (typeof document === 'undefined') return null;
 
@@ -247,7 +287,7 @@ export function OriginalImageViewer({
               suppressClickRef.current = false;
               return;
             }
-            onClose();
+            handleCloseViewer();
           }}
           className="pointer-events-auto fixed inset-0 z-[80] flex cursor-zoom-out items-center justify-center overflow-hidden bg-black/38 backdrop-blur-md dark:bg-black/52"
         >
@@ -297,7 +337,7 @@ export function OriginalImageViewer({
             className="flex h-full w-full items-center justify-center pb-14"
           >
             <motion.img
-              key={`zoom-${workSlug}-${slideIndex}`}
+              key={`zoom-${workSlug}-${viewerIndex}`}
               src={slide.url}
               alt={slide.alt || workTitle}
               draggable={false}
@@ -343,18 +383,18 @@ export function OriginalImageViewer({
                 <button
                   type="button"
                   aria-label={locale.prevSlide}
-                  onClick={onPrev}
+                  onClick={handleViewerPrev}
                   className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/12 hover:text-white"
                 >
                   <ChevronLeft className="size-4" aria-hidden="true" />
                 </button>
                 <span className="min-w-[2.4rem] text-center font-mono text-xs tabular-nums text-white/90 select-none">
-                  {slideIndex + 1}/{totalSlides}
+                  {viewerIndex + 1}/{totalSlides}
                 </span>
                 <button
                   type="button"
                   aria-label={locale.nextSlide}
-                  onClick={onNext}
+                  onClick={handleViewerNext}
                   className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/12 hover:text-white"
                 >
                   <ChevronRight className="size-4" aria-hidden="true" />

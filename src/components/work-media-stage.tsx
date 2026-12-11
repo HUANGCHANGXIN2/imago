@@ -27,7 +27,7 @@ interface WorkMediaStageProps {
   direction: number;
   onPrev: () => void;
   onNext: () => void;
-  onSelectSlide: (index: number) => void;
+  onSelectSlide: (index: number, instant?: boolean) => void;
   enableWheel?: boolean;
   className?: string;
 }
@@ -400,19 +400,23 @@ export function WorkMediaStage({
         </div>
       </div>
 
-      {/* Fullscreen Original Image Viewer (Xiaohongshu-style bottom control pill + moderate blur) */}
+      {/* Fullscreen Original Image Viewer (independent slide state; syncs parent index directly on close) */}
       <OriginalImageViewer
         open={zoomOpen}
         workSlug={work.slug}
         workTitle={work.displayTitle}
-        slide={activeSlide}
-        slideIndex={slideIndex}
-        totalSlides={totalSlides}
+        slides={imageSlides}
+        initialIndex={slideIndex}
         fallbackWidth={work.coverWidth}
         fallbackHeight={work.coverHeight}
-        onPrev={onPrev}
-        onNext={onNext}
-        onClose={() => setZoomOpen(false)}
+        onClose={(finalIndex) => {
+          setZoomOpen(false);
+          if (finalIndex !== slideIndex) {
+            const targetUrl = imageSlides[finalIndex]?.url;
+            if (targetUrl) decodedImageCache.add(targetUrl);
+            onSelectSlide(finalIndex, true);
+          }
+        }}
       />
     </>
   );

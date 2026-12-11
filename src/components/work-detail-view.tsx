@@ -159,8 +159,8 @@ export function WorkDetailView({ work }: WorkDetailViewProps) {
             direction={direction}
             onPrev={goPrev}
             onNext={goNext}
-            onSelectSlide={(idx) => {
-              setDirection(idx > slideIndex ? 1 : -1);
+            onSelectSlide={(idx, instant) => {
+              setDirection(instant ? 0 : idx > slideIndex ? 1 : -1);
               setSlideIndex(idx);
             }}
             className="h-auto w-full [aspect-ratio:var(--stage-aspect)] lg:h-[min(82dvh,820px)] lg:[aspect-ratio:auto]"
