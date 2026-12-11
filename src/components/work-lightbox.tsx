@@ -228,9 +228,9 @@ export function WorkLightbox({
                     if (target.closest('pre')) return;
                     e.preventDefault();
                   }}
-                  className="pointer-events-auto grid h-[min(86dvh,820px)] w-[min(92vw,1060px)] grid-cols-1 grid-rows-[minmax(0,52dvh)_minmax(0,1fr)] overflow-hidden rounded-2xl border border-border bg-background text-foreground shadow-2xl outline-none overscroll-contain lg:grid-cols-[minmax(0,63%)_minmax(0,37%)] lg:grid-rows-1"
+                  className="pointer-events-auto grid h-[min(86dvh,820px)] w-[min(92vw,1060px)] grid-cols-1 grid-rows-[minmax(0,52dvh)_minmax(0,1fr)] overflow-hidden rounded-2xl bg-background text-foreground shadow-2xl ring-1 ring-black/10 outline-none overscroll-contain dark:ring-white/12 lg:grid-cols-[minmax(0,63%)_minmax(0,37%)] lg:grid-rows-1"
                 >
-                  {/* Left Media Stage (~63%, Xiaohongshu full-bleed stage) */}
+                  {/* Left Media Stage (~63%, edge-to-edge full-bleed stage) */}
                   <WorkMediaStage
                     work={work}
                     imageSlides={imageSlides}
@@ -243,7 +243,6 @@ export function WorkLightbox({
                       setSlideIndex(idx);
                     }}
                     enableWheel
-                    className="lg:rounded-l-2xl"
                   />
 
                   {/* Right Detail Pane (~37%, staggered micro-fade entrance) */}

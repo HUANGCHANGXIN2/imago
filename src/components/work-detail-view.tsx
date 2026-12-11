@@ -166,7 +166,7 @@ export function WorkDetailView({ work }: WorkDetailViewProps) {
             if (target.closest('pre')) return;
             e.preventDefault();
           }}
-          className="grid grid-cols-1 overflow-hidden rounded-2xl border border-border bg-background lg:grid-cols-[minmax(0,63%)_minmax(0,37%)]"
+          className="grid grid-cols-1 overflow-hidden rounded-2xl bg-background ring-1 ring-border lg:grid-cols-[minmax(0,63%)_minmax(0,37%)]"
         >
           {/* Left Media Stage (Xiaohongshu full-bleed stage) */}
           <WorkMediaStage

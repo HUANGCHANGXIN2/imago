@@ -63,7 +63,6 @@ function SlideFrame({
 
   const slideWidth = slide.width || fallbackWidth || 900;
   const slideHeight = slide.height || fallbackHeight || 1200;
-  const isWideLandscape = slideHeight > 0 && slideWidth / slideHeight > 1.15;
 
   useEffect(() => {
     const img = imgRef.current;
@@ -86,16 +85,7 @@ function SlideFrame({
   };
 
   return (
-    <div className="relative flex h-full w-full items-center justify-center overflow-hidden">
-      {isWideLandscape && (
-        <img
-          src={slide.thumbUrl || slide.url}
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-          className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl"
-        />
-      )}
+    <div className="relative h-full w-full overflow-hidden">
       <img
         ref={imgRef}
         src={slide.url}
@@ -108,8 +98,7 @@ function SlideFrame({
         onLoad={handleLoad}
         onError={() => setLoaded(true)}
         className={cn(
-          'relative z-10 h-full w-full select-none transition-[opacity,filter] duration-300 ease-out motion-reduce:transition-none',
-          isWideLandscape ? 'object-contain' : 'object-cover object-center',
+          'absolute inset-0 block h-full w-full select-none object-cover object-center transition-[opacity,filter] duration-300 ease-out motion-reduce:transition-none',
           loaded ? 'opacity-100 blur-0' : 'opacity-0 blur-sm'
         )}
       />
@@ -177,15 +166,10 @@ export function WorkMediaStage({
     setInitialLoaded(true);
   }, []);
 
-  const backdropWidth = lastLoadedSlide?.width || work.coverWidth || 900;
-  const backdropHeight = lastLoadedSlide?.height || work.coverHeight || 1200;
-  const isBackdropWide =
-    backdropHeight > 0 && backdropWidth / backdropHeight > 1.15;
-
   return (
     <div
       className={cn(
-        'group/stage relative flex min-h-0 min-w-0 flex-col overflow-hidden bg-muted/60 text-foreground select-none touch-pan-y dark:bg-zinc-950 dark:text-zinc-50',
+        'group/stage relative flex h-full w-full min-h-0 min-w-0 flex-col overflow-hidden bg-muted/60 text-foreground select-none touch-pan-y dark:bg-zinc-950 dark:text-zinc-50',
         className
       )}
       onTouchStart={(e) => {
@@ -217,42 +201,31 @@ export function WorkMediaStage({
           : undefined
       }
     >
-      {/* Top-right floating slide counter (compact, reveals on hover / touch) */}
+      {/* Top-right floating slide counter (borderless, no background, reveals on hover / touch) */}
       {!work.isVideo && totalSlides > 1 && (
         <div
           aria-live="polite"
-          className="pointer-events-none absolute right-2.5 top-2.5 z-20 rounded-full border border-white/15 bg-black/35 px-2 py-0.5 font-mono text-[10px] leading-tight tabular-nums tracking-wide text-white opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover/stage:opacity-100 [@media(hover:none)]:opacity-100"
+          className="pointer-events-none absolute right-3 top-2.5 z-20 font-mono text-[10px] font-medium leading-none tabular-nums tracking-wider text-white/95 opacity-0 drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)] transition-opacity duration-200 group-hover/stage:opacity-100 [@media(hover:none)]:opacity-100"
         >
           {padTwo(slideIndex + 1)} / {padTwo(totalSlides)}
         </div>
       )}
 
       {/* Full-bleed edge-to-edge Media Surface */}
-      <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">
+      <div className="relative h-full w-full min-h-0 flex-1 overflow-hidden">
         {work.isVideo && work.videoUrl ? (
-          <>
-            {work.coverBlurDataUrl && (
-              <img
-                src={work.coverBlurDataUrl}
-                alt=""
-                aria-hidden="true"
-                draggable={false}
-                className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-55 blur-2xl"
-              />
-            )}
-            <video
-              key={work.videoUrl}
-              src={work.videoUrl}
-              poster={work.coverUrl || undefined}
-              width={work.coverWidth}
-              height={work.coverHeight}
-              controls
-              playsInline
-              autoPlay
-              loop
-              className="relative z-10 h-full w-full object-contain"
-            />
-          </>
+          <video
+            key={work.videoUrl}
+            src={work.videoUrl}
+            poster={work.coverUrl || undefined}
+            width={work.coverWidth}
+            height={work.coverHeight}
+            controls
+            playsInline
+            autoPlay
+            loop
+            className="absolute inset-0 block h-full w-full object-cover object-center"
+          />
         ) : (
           <>
             {/* Ambient Gaussian-blur LQIP underlayer before first slide paints */}
@@ -262,7 +235,7 @@ export function WorkMediaStage({
                 alt=""
                 aria-hidden="true"
                 draggable={false}
-                className="pointer-events-none absolute inset-0 z-0 h-full w-full scale-110 object-cover object-center blur-2xl"
+                className="pointer-events-none absolute inset-0 z-0 block h-full w-full scale-110 object-cover object-center blur-2xl"
               />
             )}
 
@@ -275,12 +248,7 @@ export function WorkMediaStage({
                   alt=""
                   aria-hidden="true"
                   draggable={false}
-                  className={cn(
-                    'pointer-events-none absolute inset-0 z-0 h-full w-full select-none',
-                    isBackdropWide
-                      ? 'object-contain'
-                      : 'object-cover object-center'
-                  )}
+                  className="pointer-events-none absolute inset-0 z-0 block h-full w-full select-none object-cover object-center"
                 />
               )}
 
