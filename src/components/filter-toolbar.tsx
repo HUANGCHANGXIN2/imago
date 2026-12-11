@@ -1,12 +1,11 @@
 /**
- * [INPUT]: 依赖 react、motion/react、lucide-react、src/lib/i18n.ts、src/components/ui/* 与 src/types/portfolio.ts
- * [OUTPUT]: 导出 FilterToolbar 粘性控制栏（极简 2 项 图片/视频 分段切换 + 桌面 3/4/5 列密度切换 + 排序菜单，无硬分割线且仅在吸顶滚动时浮现柔和阴影）与 MediaTab 类型
+ * [INPUT]: 依赖 motion/react、lucide-react、src/lib/i18n.ts、src/components/ui/* 与 src/types/portfolio.ts
+ * [OUTPUT]: 导出 FilterToolbar 控制栏（不吸顶；极简 2 项 图片/视频 分段切换 + 桌面 3/4/5 列密度切换 + 排序菜单）与 MediaTab 类型
  * [POS]: src/components 的主画廊控制条，同步 #video / #photo URL hash
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowUpDown,
@@ -102,33 +101,9 @@ export function FilterToolbar({
   const activeSortLabel =
     sortOptions.find((opt) => opt.value === sortMode)?.label ?? locale.sortLatest;
 
-  const sentinelRef = useRef<HTMLDivElement>(null);
-  const [isStuck, setIsStuck] = useState(false);
-
-  useEffect(() => {
-    const sentinel = sentinelRef.current;
-    if (!sentinel || typeof IntersectionObserver === 'undefined') return;
-    // Trigger sticky hairline only after the toolbar pins beneath the 56px header
-    const observer = new IntersectionObserver(
-      ([entry]) => setIsStuck(!entry.isIntersecting),
-      { rootMargin: '-57px 0px 0px 0px', threshold: 0 }
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <>
-      <div ref={sentinelRef} aria-hidden="true" className="h-px w-full" />
-      <div
-        className={cn(
-          'sticky top-14 z-30 transition-[background-color,box-shadow] duration-200',
-          isStuck
-            ? 'bg-background/85 shadow-[0_6px_18px_-6px_rgba(0,0,0,0.07)] backdrop-blur-md dark:shadow-[0_8px_22px_-6px_rgba(0,0,0,0.55)]'
-            : 'bg-background/95'
-        )}
-      >
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-2.5 sm:px-8">
+    <div className="w-full">
+      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-2 sm:px-8">
         {/* Minimalist 2-Tab Segmented Control: Photos / Videos */}
         <nav aria-label="Media category">
           <div
@@ -258,8 +233,7 @@ export function FilterToolbar({
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-        </div>
       </div>
-    </>
+    </div>
   );
 }
