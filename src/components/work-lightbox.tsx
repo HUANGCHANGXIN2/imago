@@ -1,5 +1,5 @@
 /**
- * [INPUT]: 依赖 react、@radix-ui/react-dialog、motion/react、lucide-react、src/components/ui/*、src/components/work-media-stage.tsx、src/components/prompt-panel.tsx 与 src/components/providers.tsx
+ * [INPUT]: 依赖 react、@radix-ui/react-dialog、motion/react、lucide-react、src/lib/i18n.ts、src/components/ui/*、src/components/work-media-stage.tsx、src/components/prompt-panel.tsx 与 src/components/providers.tsx
  * [OUTPUT]: 导出 WorkLightbox 卡片原点 FLIP 弹簧分屏灯箱（从点击卡片中心绽放并在关闭时平滑回弹归位）
  * [POS]: src/components 的主画廊详情弹窗层，支持图片与视频轮播、滚轮/触控/键盘切换、按需双语提示词与上下组作品切换
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
@@ -12,6 +12,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   ExternalLink,
   Link2,
   X,
@@ -28,6 +29,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { ORIGINAL_SITE_URL } from '@/lib/i18n';
 import type { WorkListItem } from '@/types/portfolio';
 
 interface WorkLightboxProps {
@@ -361,6 +363,30 @@ export function WorkLightbox({
                         onPromptReady={handlePromptReady}
                         copiedSignal={copiedSignal}
                       />
+
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        asChild
+                        className="w-full justify-between"
+                      >
+                        <a
+                          href={ORIGINAL_SITE_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <span className="flex items-center gap-2 truncate">
+                            <span>{locale.visitOriginalSite}</span>
+                            <span className="font-mono text-[10px] text-muted-foreground">
+                              alexselin.com
+                            </span>
+                          </span>
+                          <ArrowUpRight
+                            className="h-3.5 w-3.5 shrink-0 opacity-70"
+                            aria-hidden="true"
+                          />
+                        </a>
+                      </Button>
                     </div>
 
                     {/* Bottom Prev / Next Work Navigation */}

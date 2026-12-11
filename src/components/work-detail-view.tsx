@@ -1,5 +1,5 @@
 /**
- * [INPUT]: 依赖 react、next/link、lucide-react、src/components/* 与 src/types/portfolio.ts
+ * [INPUT]: 依赖 react、next/link、lucide-react、src/lib/i18n.ts、src/components/* 与 src/types/portfolio.ts
  * [OUTPUT]: 导出 WorkDetailView 分屏编辑部作品详情页组件（63% 全铺满媒体画布 + 37% 元数据/按需双语提示词/工具栏）
  * [POS]: src/components 的 /works/[slug] 独立路由视图层，与主画廊 FLIP 分屏灯箱视觉同构
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
@@ -11,6 +11,7 @@ import Link from 'next/link';
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   ExternalLink,
   Link2,
 } from 'lucide-react';
@@ -22,6 +23,7 @@ import { WorkMediaStage } from '@/components/work-media-stage';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { ORIGINAL_SITE_URL } from '@/lib/i18n';
 import type { WorkDetailItem } from '@/types/portfolio';
 
 interface WorkDetailViewProps {
@@ -228,6 +230,30 @@ export function WorkDetailView({ work }: WorkDetailViewProps) {
               onPromptReady={handlePromptReady}
               copiedSignal={copiedSignal}
             />
+
+            <Button
+              variant="outline"
+              size="sm"
+              asChild
+              className="w-full justify-between"
+            >
+              <a
+                href={ORIGINAL_SITE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span className="flex items-center gap-2 truncate">
+                  <span>{locale.visitOriginalSite}</span>
+                  <span className="font-mono text-[10px] text-muted-foreground">
+                    alexselin.com
+                  </span>
+                </span>
+                <ArrowUpRight
+                  className="h-3.5 w-3.5 shrink-0 opacity-70"
+                  aria-hidden="true"
+                />
+              </a>
+            </Button>
 
             <div className="mt-auto space-y-2 pt-3">
               <div className="grid grid-cols-2 gap-2">
