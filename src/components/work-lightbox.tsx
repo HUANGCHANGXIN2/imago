@@ -197,7 +197,7 @@ export function WorkLightbox({
             </DialogPrimitive.Overlay>
 
             {/* Centered Viewport Wrapper */}
-            <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5">
+            <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5">
               <DialogPrimitive.Content asChild forceMount>
                 <motion.div
                   key="lightbox-shell"
@@ -230,9 +230,9 @@ export function WorkLightbox({
                     if (target.closest('pre')) return;
                     e.preventDefault();
                   }}
-                  className="pointer-events-auto grid h-[min(86dvh,820px)] w-[min(92vw,1060px)] grid-cols-1 grid-rows-[minmax(0,52dvh)_minmax(0,1fr)] overflow-hidden rounded-2xl bg-background text-foreground shadow-2xl ring-1 ring-black/10 outline-none overscroll-contain dark:ring-white/12 lg:grid-cols-[minmax(0,63%)_minmax(0,37%)] lg:grid-rows-1"
+                  className="pointer-events-auto flex max-h-[92dvh] w-[min(95vw,640px)] flex-col overflow-y-auto rounded-2xl bg-background text-foreground shadow-2xl ring-1 ring-black/10 outline-none overscroll-contain dark:ring-white/12 lg:grid lg:h-[min(86dvh,820px)] lg:max-h-none lg:w-[min(92vw,1060px)] lg:grid-cols-[minmax(0,63%)_minmax(0,37%)] lg:grid-rows-1 lg:overflow-hidden"
                 >
-                  {/* Left Media Stage (~63%, edge-to-edge full-bleed stage) */}
+                  {/* Left Media Stage (mobile: bounded full-bleed hero; desktop: 63% full-height stage) */}
                   <WorkMediaStage
                     work={work}
                     imageSlides={imageSlides}
@@ -245,6 +245,7 @@ export function WorkLightbox({
                       setSlideIndex(idx);
                     }}
                     enableWheel
+                    className="h-[46dvh] min-h-[260px] max-h-[440px] shrink-0 lg:h-full lg:min-h-0 lg:max-h-none"
                   />
 
                   {/* Right Detail Pane (~37%, staggered micro-fade entrance) */}
@@ -253,10 +254,10 @@ export function WorkLightbox({
                     initial={{ opacity: 0, x: 12 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.22, delay: 0.08, ease: 'easeOut' }}
-                    className="flex min-h-0 flex-col border-t border-border bg-background lg:border-l lg:border-t-0"
+                    className="flex shrink-0 flex-col border-t border-border bg-background lg:min-h-0 lg:shrink lg:overflow-hidden lg:border-l lg:border-t-0"
                   >
                     {/* Sticky Top Utility Bar */}
-                    <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-3 sm:px-5">
+                    <div className="sticky top-0 z-20 flex shrink-0 items-center justify-between gap-2 border-b border-border bg-background/95 px-4 py-2.5 backdrop-blur-sm sm:px-5 sm:py-3 lg:static lg:bg-background lg:backdrop-blur-none">
                       <div className="flex items-center gap-2">
                         <Badge
                           variant="secondary"
@@ -329,7 +330,7 @@ export function WorkLightbox({
                     </div>
 
                     {/* Scrollable Detail Content */}
-                    <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 overscroll-contain sm:p-5">
+                    <div className="flex flex-col gap-4 p-4 sm:p-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain">
                       <div className="space-y-2">
                         <DialogPrimitive.Title className="font-sans text-lg font-medium leading-snug tracking-tight text-foreground sm:text-xl">
                           {work.displayTitle}
@@ -390,7 +391,7 @@ export function WorkLightbox({
                     </div>
 
                     {/* Bottom Prev / Next Work Navigation */}
-                    <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-border px-4 py-3 sm:px-5">
+                    <div className="sticky bottom-0 z-20 grid shrink-0 grid-cols-2 gap-2 border-t border-border bg-background/95 px-4 py-2.5 backdrop-blur-sm sm:px-5 sm:py-3 lg:static lg:bg-background lg:backdrop-blur-none">
                       <Button
                         type="button"
                         variant="outline"

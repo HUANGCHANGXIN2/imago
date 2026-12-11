@@ -226,7 +226,7 @@ export function PromptPanel({
   ];
 
   return (
-    <div className="flex min-h-0 flex-col overflow-hidden rounded-md border border-border bg-surface">
+    <div className="flex shrink-0 flex-col overflow-hidden rounded-md border border-border bg-surface">
       {/* Header: PROMPT heading + monochrome source indicator + 中文/EN segmented toggle */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3.5 py-2">
         <div className="flex min-w-0 items-center gap-2">
@@ -294,7 +294,7 @@ export function PromptPanel({
       </div>
 
       {/* Scrollable Prompt Content */}
-      <div className="min-h-[120px] max-h-[300px] overflow-y-auto p-3.5 overscroll-contain">
+      <div className="min-h-[120px] max-h-[42dvh] overflow-y-auto p-3.5 overscroll-contain lg:max-h-[300px]">
         {loading ? (
           <div className="space-y-2.5" aria-busy="true" aria-label="Loading prompt">
             <Skeleton className="h-3 w-5/6" />
