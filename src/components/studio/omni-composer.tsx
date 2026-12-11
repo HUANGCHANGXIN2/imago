@@ -1,7 +1,7 @@
 /**
- * [INPUT]: 依赖 react、motion/react、lucide-react、src/components/providers.tsx、src/components/ui/*、src/components/studio/prompt-diff-card.tsx、src/lib/ai/models.ts、src/lib/studio-i18n.ts 与 src/types/studio.ts
- * [OUTPUT]: 导出 OmniComposer 首页双模创作指挥台（图片/视频切换、自适应提示词输入、内联优化器、参考图/首尾帧槽位、高级参数折叠与滚动底部悬浮 Dock）
- * [POS]: src/components/studio 的核心创作入口，接收画廊「做同款」草稿种子并向 /api/generations 提交异步任务
+ * [INPUT]: 依赖 react、motion/react、lucide-react、src/components/providers.tsx、src/components/ui/*、src/components/studio/*、src/lib/ai/models.ts、src/lib/studio-i18n.ts 与 src/types/studio.ts
+ * [OUTPUT]: 导出 OmniComposer 首页双模创作指挥台（图片/视频切换、自适应提示词输入、内联优化器、滚动底部悬浮 Dock 与任务提交编排）
+ * [POS]: src/components/studio 的核心创作入口，组合 ComposerMediaSlots、PromptDiffCard 与 ComposerControlsBar
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 'use client';
@@ -19,22 +19,20 @@ import {
 } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  ArrowLeftRight,
   ArrowUp,
   Check,
   ChevronDown,
-  CornerDownLeft,
   Film,
   Image as ImageIcon,
-  ImagePlus,
   Loader2,
-  SlidersHorizontal,
   Sparkles,
-  Volume2,
-  VolumeX,
-  X,
 } from 'lucide-react';
 import { useAppContext } from '@/components/providers';
+import { ComposerControlsBar } from '@/components/studio/composer-controls-bar';
+import {
+  ComposerMediaSlots,
+  type ComposerUploadTarget,
+} from '@/components/studio/composer-media-slots';
 import { PromptDiffCard } from '@/components/studio/prompt-diff-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -44,7 +42,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Input } from '@/components/ui/input';
 import {
   Tooltip,
   TooltipContent,
@@ -75,8 +72,6 @@ interface OmniComposerProps {
   onJobCreated: (job: GenerationJob) => void;
 }
 
-type UploadTarget = 'reference' | 'firstFrame' | 'lastFrame';
-
 export function OmniComposer({
   draftSeed,
   capabilities,
@@ -88,7 +83,7 @@ export function OmniComposer({
   const containerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const uploadTargetRef = useRef<UploadTarget>('reference');
+  const uploadTargetRef = useRef<ComposerUploadTarget>('reference');
 
   const [mediaType, setMediaType] = useState<GenerationMediaType>('image');
   const [prompt, setPrompt] = useState('');
@@ -117,19 +112,18 @@ export function OmniComposer({
     null
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [uploadingSlot, setUploadingSlot] = useState<UploadTarget | null>(null);
+  const [uploadingSlot, setUploadingSlot] =
+    useState<ComposerUploadTarget | null>(null);
   const [showFloatingDock, setShowFloatingDock] = useState(false);
 
   const models = useMemo(() => getModelsForMedia(mediaType), [mediaType]);
   const ratios: readonly AspectRatio[] =
     mediaType === 'video' ? VIDEO_ASPECT_RATIOS : IMAGE_ASPECT_RATIOS;
-  const activeModel =
-    models.find((m) => m.id === modelId) ?? models[0];
+  const activeModel = models.find((m) => m.id === modelId) ?? models[0];
   const activeProvider =
     mediaType === 'video' ? capabilities.video : capabilities.image;
   const isLive = activeProvider !== 'sandbox';
 
-  // Switch media type cleanly while normalizing incompatible ratio/model/resolution
   const switchMediaType = useCallback((next: GenerationMediaType) => {
     setMediaType(next);
     setModelId(getDefaultModelId(next));
@@ -157,7 +151,6 @@ export function OmniComposer({
     setOptimizeResult(null);
   }, []);
 
-  // Ingest remix / image-to-video seed from gallery or queue
   useEffect(() => {
     if (!draftSeed) return;
     switchMediaType(draftSeed.mediaType);
@@ -182,21 +175,18 @@ export function OmniComposer({
     setSourceWorkSlug(draftSeed.sourceWorkSlug ?? null);
     setParentJobId(draftSeed.parentJobId ?? null);
 
-    // Smoothly scroll back to composer and focus prompt input
     containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     window.setTimeout(() => {
       textareaRef.current?.focus();
     }, 260);
   }, [draftSeed, switchMediaType]);
 
-  // Show sleek bottom floating dock when user scrolls down into waterfall
   useEffect(() => {
     const el = containerRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(
       (entries) => {
-        const entry = entries[0];
-        setShowFloatingDock(!entry.isIntersecting);
+        setShowFloatingDock(!entries[0].isIntersecting);
       },
       { threshold: 0.08 }
     );
@@ -205,7 +195,7 @@ export function OmniComposer({
   }, []);
 
   const uploadImageFile = useCallback(
-    async (file: File, target: UploadTarget) => {
+    async (file: File, target: ComposerUploadTarget) => {
       setUploadingSlot(target);
       try {
         const formData = new FormData();
@@ -235,7 +225,7 @@ export function OmniComposer({
     [s.toastUploadDone, showToast]
   );
 
-  const openFilePicker = useCallback((target: UploadTarget) => {
+  const openFilePicker = useCallback((target: ComposerUploadTarget) => {
     uploadTargetRef.current = target;
     fileInputRef.current?.click();
   }, []);
@@ -248,7 +238,7 @@ export function OmniComposer({
       const file = imageItem.getAsFile();
       if (!file) return;
       e.preventDefault();
-      const target: UploadTarget =
+      const target: ComposerUploadTarget =
         mediaType === 'video'
           ? firstFrameUrl
             ? 'lastFrame'
@@ -291,7 +281,15 @@ export function OmniComposer({
     } finally {
       setIsOptimizing(false);
     }
-  }, [mediaType, prompt, s.toastOptimized, s.toastPromptRequired, showToast, sourceWorkSlug, stylePreset]);
+  }, [
+    mediaType,
+    prompt,
+    s.toastOptimized,
+    s.toastPromptRequired,
+    showToast,
+    sourceWorkSlug,
+    stylePreset,
+  ]);
 
   const submitGeneration = useCallback(async () => {
     const trimmed = prompt.trim();
@@ -374,7 +372,6 @@ export function OmniComposer({
     void submitGeneration();
   };
 
-  // IME-safe Cmd/Ctrl+Enter shortcut
   const handleTextareaKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
       e.preventDefault();
@@ -403,7 +400,6 @@ export function OmniComposer({
             onSubmit={handleFormSubmit}
             className="rounded-2xl border border-border-strong bg-surface/95 shadow-sm transition-colors focus-within:border-foreground"
           >
-            {/* Hidden file input for reference / first-frame / last-frame uploads */}
             <input
               ref={fileInputRef}
               type="file"
@@ -412,9 +408,7 @@ export function OmniComposer({
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 e.target.value = '';
-                if (file) {
-                  void uploadImageFile(file, uploadTargetRef.current);
-                }
+                if (file) void uploadImageFile(file, uploadTargetRef.current);
               }}
             />
 
@@ -508,7 +502,7 @@ export function OmniComposer({
               </div>
             </div>
 
-            {/* Prompt Input Area */}
+            {/* Prompt Input + Visual Slots + Optimizer Trigger */}
             <div className="px-4 pb-2 pt-3">
               <label htmlFor={promptInputId} className="sr-only">
                 {s.promptLabel}
@@ -530,154 +524,27 @@ export function OmniComposer({
                 className="composer-textarea bg-transparent text-sm leading-relaxed text-foreground placeholder:text-muted-foreground/75 focus:outline-none"
               />
 
-              {/* Inline Prompt Optimizer Bar + Visual Slots */}
               <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                {/* Adaptive Visual Slots */}
-                <div className="flex flex-wrap items-center gap-2">
-                  {mediaType === 'image' ? (
-                    <>
-                      {referenceUrls.map((url, idx) => (
-                        <div
-                          key={`${url}-${idx}`}
-                          className="group relative h-9 w-9 overflow-hidden rounded-md border border-border bg-muted"
-                        >
-                          <img
-                            src={url}
-                            alt={`${s.addReference} ${idx + 1}`}
-                            className="h-full w-full object-cover"
-                          />
-                          <button
-                            type="button"
-                            aria-label="Remove reference"
-                            onClick={() =>
-                              setReferenceUrls((prev) =>
-                                prev.filter((_, i) => i !== idx)
-                              )
-                            }
-                            className="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/55 text-white opacity-0 transition-opacity group-hover:opacity-100"
-                          >
-                            <X className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      ))}
-                      {referenceUrls.length < 3 && (
-                        <button
-                          type="button"
-                          disabled={uploadingSlot !== null}
-                          onClick={() => openFilePicker('reference')}
-                          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-dashed border-border-strong bg-background px-2.5 text-[11px] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground disabled:opacity-50"
-                        >
-                          {uploadingSlot === 'reference' ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          ) : (
-                            <ImagePlus className="h-3.5 w-3.5" />
-                          )}
-                          <span>
-                            {uploadingSlot === 'reference'
-                              ? s.uploadingRef
-                              : s.addReference}
-                          </span>
-                        </button>
-                      )}
-                    </>
-                  ) : (
-                    <div className="flex items-center gap-1.5">
-                      {/* First Frame Slot */}
-                      {firstFrameUrl ? (
-                        <div className="group relative flex h-9 items-center gap-1.5 rounded-md border border-border bg-background pr-2">
-                          <img
-                            src={firstFrameUrl}
-                            alt={s.firstFrame}
-                            className="h-full w-9 rounded-l-[5px] object-cover"
-                          />
-                          <span className="font-mono text-[10px] text-foreground">
-                            {s.firstFrame}
-                          </span>
-                          <button
-                            type="button"
-                            aria-label="Remove first frame"
-                            onClick={() => setFirstFrameUrl(null)}
-                            className="ml-0.5 cursor-pointer text-muted-foreground hover:text-foreground"
-                          >
-                            <X className="h-3 w-3" />
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={uploadingSlot !== null}
-                          onClick={() => openFilePicker('firstFrame')}
-                          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-dashed border-border-strong bg-background px-2.5 text-[11px] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
-                        >
-                          {uploadingSlot === 'firstFrame' ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          ) : (
-                            <ImagePlus className="h-3.5 w-3.5" />
-                          )}
-                          <span>{s.firstFrame}</span>
-                        </button>
-                      )}
+                <ComposerMediaSlots
+                  mediaType={mediaType}
+                  locale={s}
+                  referenceUrls={referenceUrls}
+                  firstFrameUrl={firstFrameUrl}
+                  lastFrameUrl={lastFrameUrl}
+                  uploadingSlot={uploadingSlot}
+                  onOpenPicker={openFilePicker}
+                  onRemoveReference={(idx) =>
+                    setReferenceUrls((prev) => prev.filter((_, i) => i !== idx))
+                  }
+                  onClearFirstFrame={() => setFirstFrameUrl(null)}
+                  onClearLastFrame={() => setLastFrameUrl(null)}
+                  onSwapFrames={() => {
+                    const prevFirst = firstFrameUrl;
+                    setFirstFrameUrl(lastFrameUrl);
+                    setLastFrameUrl(prevFirst);
+                  }}
+                />
 
-                      {(firstFrameUrl || lastFrameUrl) && (
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <button
-                              type="button"
-                              aria-label={s.swapFrames}
-                              onClick={() => {
-                                const prevFirst = firstFrameUrl;
-                                setFirstFrameUrl(lastFrameUrl);
-                                setLastFrameUrl(prevFirst);
-                              }}
-                              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                            >
-                              <ArrowLeftRight className="h-3 w-3" />
-                            </button>
-                          </TooltipTrigger>
-                          <TooltipContent>{s.swapFrames}</TooltipContent>
-                        </Tooltip>
-                      )}
-
-                      {/* Last Frame Slot */}
-                      {lastFrameUrl ? (
-                        <div className="group relative flex h-9 items-center gap-1.5 rounded-md border border-border bg-background pr-2">
-                          <img
-                            src={lastFrameUrl}
-                            alt={s.lastFrame}
-                            className="h-full w-9 rounded-l-[5px] object-cover"
-                          />
-                          <span className="font-mono text-[10px] text-foreground">
-                            {s.lastFrame}
-                          </span>
-                          <button
-                            type="button"
-                            aria-label="Remove last frame"
-                            onClick={() => setLastFrameUrl(null)}
-                            className="ml-0.5 cursor-pointer text-muted-foreground hover:text-foreground"
-                          >
-                            <X className="h-3 w-3" />
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={uploadingSlot !== null}
-                          onClick={() => openFilePicker('lastFrame')}
-                          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-dashed border-border-strong bg-background px-2.5 text-[11px] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
-                        >
-                          {uploadingSlot === 'lastFrame' ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          ) : (
-                            <ImagePlus className="h-3.5 w-3.5" />
-                          )}
-                          <span>{s.lastFrame}</span>
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                {/* Inline Prompt Optimizer Trigger + Style Preset */}
                 <div className="flex items-center gap-1.5">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -731,7 +598,6 @@ export function OmniComposer({
               </div>
             </div>
 
-            {/* Inline Bilingual Prompt Optimization Diff Card */}
             <AnimatePresence initial={false}>
               {optimizeResult && (
                 <PromptDiffCard
@@ -747,324 +613,38 @@ export function OmniComposer({
               )}
             </AnimatePresence>
 
-            {/* Collapsible Advanced Settings Tray */}
-            <AnimatePresence initial={false}>
-              {showAdvanced && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.16, ease: 'easeOut' }}
-                  className="overflow-hidden border-t border-border/70 bg-background/60"
-                >
-                  <div className="grid grid-cols-1 gap-3 px-4 py-3 sm:grid-cols-3">
-                    {/* Resolution */}
-                    <div className="space-y-1">
-                      <span className="block font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                        {s.resolutionLabel}
-                      </span>
-                      <div className="inline-flex w-full rounded-md border border-border bg-surface p-0.5">
-                        {(mediaType === 'video'
-                          ? (['720p', '1080p'] as const)
-                          : (['1K', '2K'] as const)
-                        ).map((resOpt) => (
-                          <button
-                            key={resOpt}
-                            type="button"
-                            onClick={() => setResolution(resOpt)}
-                            className={cn(
-                              'flex-1 cursor-pointer rounded-sm py-1 font-mono text-[11px] transition-colors',
-                              resolution === resOpt
-                                ? 'bg-primary text-primary-foreground'
-                                : 'text-muted-foreground hover:text-foreground'
-                            )}
-                          >
-                            {resOpt}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {mediaType === 'image' ? (
-                      <>
-                        {/* Seed */}
-                        <div className="space-y-1">
-                          <label className="block font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                            {s.seedLabel}
-                          </label>
-                          <Input
-                            type="number"
-                            value={seed}
-                            onChange={(e) => setSeed(e.target.value)}
-                            placeholder={s.seedPlaceholder}
-                            className="h-8 font-mono text-xs"
-                          />
-                        </div>
-                        {/* Negative Prompt */}
-                        <div className="space-y-1">
-                          <label className="block font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                            {s.negativeLabel}
-                          </label>
-                          <Input
-                            type="text"
-                            value={negativePrompt}
-                            onChange={(e) => setNegativePrompt(e.target.value)}
-                            placeholder={s.negativePlaceholder}
-                            className="h-8 text-xs"
-                          />
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        {/* Camera Motion */}
-                        <div className="space-y-1">
-                          <span className="block font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                            {s.motionLabel}
-                          </span>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                className="h-8 w-full justify-between text-xs"
-                              >
-                                <span>{s.cameraMotions[cameraMotion]}</span>
-                                <ChevronDown className="h-3 w-3 opacity-60" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="start">
-                              {(
-                                ['auto', 'static', 'push-in', 'orbit', 'pan'] as const
-                              ).map((m) => (
-                                <DropdownMenuItem
-                                  key={m}
-                                  onSelect={() => setCameraMotion(m)}
-                                >
-                                  <span>{s.cameraMotions[m]}</span>
-                                  {cameraMotion === m && (
-                                    <Check className="h-3.5 w-3.5" />
-                                  )}
-                                </DropdownMenuItem>
-                              ))}
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </div>
-
-                        {/* Ambient Audio Toggle */}
-                        <div className="space-y-1">
-                          <span className="block font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                            {s.audioLabel}
-                          </span>
-                          <Button
-                            type="button"
-                            variant={withAudio ? 'default' : 'outline'}
-                            size="sm"
-                            onClick={() => setWithAudio((v) => !v)}
-                            className="h-8 w-full justify-center gap-1.5 text-xs"
-                          >
-                            {withAudio ? (
-                              <Volume2 className="h-3.5 w-3.5" />
-                            ) : (
-                              <VolumeX className="h-3.5 w-3.5" />
-                            )}
-                            <span>{withAudio ? 'ON' : 'OFF'}</span>
-                          </Button>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {/* Compact Parameter Toolbar + Primary Generate CTA */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 px-3.5 py-2.5">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {/* Model Picker */}
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="h-8 gap-1.5 rounded-md px-2.5 text-xs"
-                    >
-                      <span className="font-medium">{activeModel.label}</span>
-                      <span className="hidden font-mono text-[10px] text-muted-foreground sm:inline">
-                        {activeModel.etaLabel}
-                      </span>
-                      <ChevronDown className="h-3 w-3 opacity-60" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" className="min-w-[14rem]">
-                    {models.map((m) => (
-                      <DropdownMenuItem
-                        key={m.id}
-                        onSelect={() => setModelId(m.id)}
-                        className={cn(
-                          'flex items-center justify-between gap-3',
-                          m.id === activeModel.id &&
-                            'bg-muted/70 font-medium text-foreground'
-                        )}
-                      >
-                        <div>
-                          <div className="text-xs">{m.label}</div>
-                          <div className="font-mono text-[10px] text-muted-foreground">
-                            {m.badge} · {m.etaLabel}
-                          </div>
-                        </div>
-                        {m.id === activeModel.id && (
-                          <Check className="h-3.5 w-3.5 shrink-0" />
-                        )}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-
-                {/* Aspect Ratio Picker */}
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="h-8 gap-1 rounded-md px-2.5 font-mono text-xs"
-                    >
-                      <span>{aspectRatio}</span>
-                      <ChevronDown className="h-3 w-3 opacity-60" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start">
-                    {ratios.map((r) => (
-                      <DropdownMenuItem
-                        key={r}
-                        onSelect={() => setAspectRatio(r)}
-                        className={cn(
-                          'font-mono',
-                          aspectRatio === r && 'bg-muted/70 font-medium'
-                        )}
-                      >
-                        <span>{r}</span>
-                        {aspectRatio === r && <Check className="h-3.5 w-3.5" />}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-
-                {/* Image Count OR Video Duration */}
-                {mediaType === 'image' ? (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="h-8 gap-1 rounded-md px-2.5 font-mono text-xs"
-                      >
-                        <span>{count}P</span>
-                        <ChevronDown className="h-3 w-3 opacity-60" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start">
-                      {[1, 2, 4].map((n) => (
-                        <DropdownMenuItem
-                          key={n}
-                          onSelect={() => setCount(n)}
-                          className={cn(
-                            'font-mono',
-                            count === n && 'bg-muted/70 font-medium'
-                          )}
-                        >
-                          <span>
-                            {n} {s.countLabel}
-                          </span>
-                          {count === n && <Check className="h-3.5 w-3.5" />}
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                ) : (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="h-8 gap-1 rounded-md px-2.5 font-mono text-xs"
-                      >
-                        <span>{durationSec}s</span>
-                        <ChevronDown className="h-3 w-3 opacity-60" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start">
-                      {([5, 10] as const).map((sec) => (
-                        <DropdownMenuItem
-                          key={sec}
-                          onSelect={() => setDurationSec(sec)}
-                          className={cn(
-                            'font-mono',
-                            durationSec === sec && 'bg-muted/70 font-medium'
-                          )}
-                        >
-                          <span>{sec}s</span>
-                          {durationSec === sec && (
-                            <Check className="h-3.5 w-3.5" />
-                          )}
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                )}
-
-                {/* Advanced Settings Popover Trigger */}
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      type="button"
-                      variant={showAdvanced ? 'secondary' : 'ghost'}
-                      size="icon"
-                      className="h-8 w-8 rounded-md"
-                      aria-label={s.advancedLabel}
-                      aria-expanded={showAdvanced}
-                      onClick={() => setShowAdvanced((v) => !v)}
-                    >
-                      <SlidersHorizontal className="h-3.5 w-3.5" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>{s.advancedLabel}</TooltipContent>
-                </Tooltip>
-              </div>
-
-              {/* Primary Submit CTA */}
-              <Button
-                type="submit"
-                size="sm"
-                disabled={isSubmitting || !prompt.trim()}
-                className="h-8 gap-1.5 rounded-md px-3.5 text-xs font-medium"
-              >
-                {isSubmitting ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Sparkles className="h-3.5 w-3.5" />
-                )}
-                <span>
-                  {isSubmitting
-                    ? s.submitting
-                    : mediaType === 'video'
-                      ? s.generateVideo
-                      : s.generateImage}
-                </span>
-                <kbd className="ml-0.5 hidden items-center gap-0.5 rounded bg-primary-foreground/15 px-1 py-0.5 font-mono text-[9px] sm:inline-flex">
-                  ⌘<CornerDownLeft className="h-2.5 w-2.5" />
-                </kbd>
-              </Button>
-            </div>
+            <ComposerControlsBar
+              mediaType={mediaType}
+              locale={s}
+              models={models}
+              activeModel={activeModel}
+              ratios={ratios}
+              aspectRatio={aspectRatio}
+              count={count}
+              durationSec={durationSec}
+              resolution={resolution}
+              seed={seed}
+              negativePrompt={negativePrompt}
+              cameraMotion={cameraMotion}
+              withAudio={withAudio}
+              showAdvanced={showAdvanced}
+              isSubmitting={isSubmitting}
+              canSubmit={Boolean(prompt.trim())}
+              onSelectModel={setModelId}
+              onSelectRatio={setAspectRatio}
+              onSelectCount={setCount}
+              onSelectDuration={setDurationSec}
+              onSelectResolution={setResolution}
+              onChangeSeed={setSeed}
+              onChangeNegativePrompt={setNegativePrompt}
+              onSelectCameraMotion={setCameraMotion}
+              onToggleAudio={() => setWithAudio((v) => !v)}
+              onToggleAdvanced={() => setShowAdvanced((v) => !v)}
+            />
           </form>
         </div>
       </section>
 
-      {/* Scroll-Triggered Bottom Floating Composer Dock */}
       <AnimatePresence>
         {showFloatingDock && (
           <motion.div
