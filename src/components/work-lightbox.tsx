@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 react、@radix-ui/react-dialog、motion/react、lucide-react、src/lib/i18n.ts、src/components/ui/*、src/components/work-media-stage.tsx、src/components/prompt-panel.tsx 与 src/components/providers.tsx
- * [OUTPUT]: 导出 WorkLightbox 卡片原点 FLIP 弹簧分屏灯箱（从点击卡片中心绽放并在关闭时平滑回弹归位）
+ * [OUTPUT]: 导出 WorkLightbox 小红书风格卡片原点 FLIP 弹簧分屏灯箱（外置极简关闭钮、左侧全铺满点击看原图、右侧纯净标题/标签/双语提示词/原网站与上下组切换）
  * [POS]: src/components 的主画廊详情弹窗层，支持图片与视频轮播、滚轮/触控/键盘切换、按需双语提示词与上下组作品切换
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -9,26 +9,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { AnimatePresence, motion } from 'motion/react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  ExternalLink,
-  Link2,
-  X,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react';
 import { useAppContext } from '@/components/providers';
 import { PromptPanel } from '@/components/prompt-panel';
 import { WorkMediaStage } from '@/components/work-media-stage';
 import type { CardOriginRect } from '@/components/work-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
 import { ORIGINAL_SITE_URL } from '@/lib/i18n';
 import type { WorkListItem } from '@/types/portfolio';
 
@@ -79,9 +66,6 @@ export function WorkLightbox({
   );
 
   const totalSlides = work?.isVideo ? 1 : imageSlides.length;
-  const activeSlide = !work?.isVideo
-    ? imageSlides[slideIndex] ?? imageSlides[0]
-    : undefined;
 
   useEffect(() => {
     setSlideIndex(0);
@@ -162,16 +146,6 @@ export function WorkLightbox({
     loadedPromptRef.current = promptText;
   }, []);
 
-  const originalMediaUrl = work?.isVideo
-    ? work.videoUrl || work.coverUrl
-    : activeSlide?.url || work?.coverUrl || '';
-
-  const handleCopyDeepLink = () => {
-    if (!work) return;
-    const fullUrl = `${window.location.origin}/works/${encodeURIComponent(work.slug)}`;
-    void copyText(fullUrl, locale.linkCopied);
-  };
-
   const flip = computeFlipVector(originRect);
 
   return (
@@ -196,9 +170,44 @@ export function WorkLightbox({
               />
             </DialogPrimitive.Overlay>
 
+            {/* Xiaohongshu-style floating backdrop close button (outside modal card) */}
+            <motion.button
+              type="button"
+              aria-label={locale.close}
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ duration: 0.18, ease: 'easeOut' }}
+              onClick={onClose}
+              className="fixed left-4 top-4 z-[60] hidden size-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/35 text-white backdrop-blur-md transition-all hover:scale-105 hover:bg-black/60 sm:inline-flex"
+            >
+              <X className="size-4" aria-hidden="true" />
+            </motion.button>
+
             {/* Centered Viewport Wrapper */}
             <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5">
-              <DialogPrimitive.Content asChild forceMount>
+              <DialogPrimitive.Content
+                asChild
+                forceMount
+                onPointerDownOutside={(e) => {
+                  if (
+                    (e.target as HTMLElement | null)?.closest(
+                      '[data-original-viewer="true"]'
+                    )
+                  ) {
+                    e.preventDefault();
+                  }
+                }}
+                onInteractOutside={(e) => {
+                  if (
+                    (e.target as HTMLElement | null)?.closest(
+                      '[data-original-viewer="true"]'
+                    )
+                  ) {
+                    e.preventDefault();
+                  }
+                }}
+              >
                 <motion.div
                   key="lightbox-shell"
                   initial={{
@@ -248,7 +257,7 @@ export function WorkLightbox({
                     className="h-auto w-full shrink-0 [aspect-ratio:var(--stage-aspect)] lg:h-full lg:[aspect-ratio:auto]"
                   />
 
-                  {/* Right Detail Pane (~37%, staggered micro-fade entrance) */}
+                  {/* Right Detail Pane (~37%, clean Xiaohongshu-style content column) */}
                   <motion.aside
                     key={`${work.slug}-sidebar`}
                     initial={{ opacity: 0, x: 12 }}
@@ -256,79 +265,6 @@ export function WorkLightbox({
                     transition={{ duration: 0.22, delay: 0.08, ease: 'easeOut' }}
                     className="flex shrink-0 flex-col border-t border-border bg-background lg:min-h-0 lg:shrink lg:overflow-hidden lg:border-l lg:border-t-0"
                   >
-                    {/* Sticky Top Utility Bar */}
-                    <div className="sticky top-0 z-20 flex shrink-0 items-center justify-between gap-2 border-b border-border bg-background/95 px-4 py-2.5 backdrop-blur-sm sm:px-5 sm:py-3 lg:static lg:bg-background lg:backdrop-blur-none">
-                      <div className="flex items-center gap-2">
-                        <Badge
-                          variant="secondary"
-                          className="rounded-sm px-1.5 py-0 font-mono text-[10px] tabular-nums"
-                        >
-                          #{work.no}
-                        </Badge>
-                        {work.date && (
-                          <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
-                            {work.date}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-1">
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              onClick={handleCopyDeepLink}
-                              aria-label={locale.copyLink}
-                              className="h-8 w-8 rounded-full"
-                            >
-                              <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>{locale.copyLink}</TooltipContent>
-                        </Tooltip>
-
-                        {originalMediaUrl && (
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                asChild
-                                className="h-8 w-8 rounded-full"
-                              >
-                                <a
-                                  href={originalMediaUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  aria-label={locale.openOriginal}
-                                >
-                                  <ExternalLink
-                                    className="h-3.5 w-3.5"
-                                    aria-hidden="true"
-                                  />
-                                </a>
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>{locale.openOriginal}</TooltipContent>
-                          </Tooltip>
-                        )}
-
-                        <DialogPrimitive.Close asChild>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="icon"
-                            aria-label={locale.close}
-                            className="ml-1 h-8 w-8 rounded-full transition-transform duration-300 hover:rotate-90"
-                          >
-                            <X className="h-4 w-4" aria-hidden="true" />
-                          </Button>
-                        </DialogPrimitive.Close>
-                      </div>
-                    </div>
-
                     {/* Scrollable Detail Content */}
                     <div className="flex flex-col gap-4 p-4 sm:p-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain">
                       <div className="space-y-2">
@@ -353,8 +289,6 @@ export function WorkLightbox({
                           </div>
                         )}
                       </div>
-
-                      <Separator />
 
                       {/* On-demand Bilingual Prompt Card (Photos & Videos) */}
                       <PromptPanel

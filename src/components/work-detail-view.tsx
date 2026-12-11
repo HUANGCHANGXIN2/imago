@@ -8,13 +8,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  ExternalLink,
-  Link2,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useAppContext } from '@/components/providers';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
@@ -22,7 +16,6 @@ import { PromptPanel } from '@/components/prompt-panel';
 import { WorkMediaStage } from '@/components/work-media-stage';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import { ORIGINAL_SITE_URL } from '@/lib/i18n';
 import type { WorkDetailItem } from '@/types/portfolio';
 
@@ -43,9 +36,6 @@ export function WorkDetailView({ work }: WorkDetailViewProps) {
   );
 
   const totalSlides = work.isVideo ? 1 : imageSlides.length;
-  const activeSlide = !work.isVideo
-    ? imageSlides[slideIndex] ?? imageSlides[0]
-    : undefined;
 
   const goPrev = useCallback(() => {
     if (totalSlides <= 1) return;
@@ -117,15 +107,6 @@ export function WorkDetailView({ work }: WorkDetailViewProps) {
     loadedPromptRef.current = promptText;
   }, []);
 
-  const originalMediaUrl = work.isVideo
-    ? work.videoUrl || work.coverUrl
-    : activeSlide?.url || work.coverUrl || '';
-
-  const handleCopyDeepLink = () => {
-    const fullUrl = `${window.location.origin}/works/${encodeURIComponent(work.slug)}`;
-    void copyText(fullUrl, locale.linkCopied);
-  };
-
   const backHref = work.isVideo ? '/works#video' : '/works';
 
   return (
@@ -186,22 +167,8 @@ export function WorkDetailView({ work }: WorkDetailViewProps) {
           />
 
           {/* Right Detail Sidebar */}
-          <aside className="flex flex-col gap-5 border-t border-border bg-background p-5 sm:p-6 lg:border-l lg:border-t-0">
+          <aside className="flex flex-col gap-4 border-t border-border bg-background p-5 sm:p-6 lg:border-l lg:border-t-0">
             <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge
-                  variant="secondary"
-                  className="rounded-sm px-1.5 py-0 font-mono text-[10px] tabular-nums"
-                >
-                  #{work.no}
-                </Badge>
-                {work.date && (
-                  <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
-                    {work.date}
-                  </span>
-                )}
-              </div>
-
               <h1 className="font-sans text-2xl font-medium tracking-tight text-foreground">
                 {work.displayTitle}
               </h1>
@@ -220,8 +187,6 @@ export function WorkDetailView({ work }: WorkDetailViewProps) {
                 </div>
               )}
             </div>
-
-            <Separator />
 
             <PromptPanel
               slug={work.slug}
@@ -254,42 +219,6 @@ export function WorkDetailView({ work }: WorkDetailViewProps) {
                 />
               </a>
             </Button>
-
-            <div className="mt-auto space-y-2 pt-3">
-              <div className="grid grid-cols-2 gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleCopyDeepLink}
-                  className="justify-between"
-                >
-                  <span className="truncate">{locale.copyLink}</span>
-                  <Link2 className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
-                </Button>
-
-                {originalMediaUrl && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    asChild
-                    className="justify-between"
-                  >
-                    <a
-                      href={originalMediaUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <span className="truncate">{locale.openOriginal}</span>
-                      <ExternalLink
-                        className="h-3.5 w-3.5 shrink-0 opacity-70"
-                        aria-hidden="true"
-                      />
-                    </a>
-                  </Button>
-                )}
-              </div>
-            </div>
           </aside>
         </article>
       </main>
