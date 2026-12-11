@@ -136,6 +136,12 @@
   }
 }
 
+/* Defer layout/paint for offscreen feed cards below the initial fold */
+.card-deferred {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 360px;
+}
+
 /* Hide scrollbars cleanly for horizontal filter strip & filmstrip */
 .no-scrollbar {
   scrollbar-width: none;

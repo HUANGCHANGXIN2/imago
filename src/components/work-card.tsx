@@ -1,14 +1,15 @@
 /**
- * [INPUT]: 依赖 react、motion/react、lucide-react 与 src/types/portfolio.ts
- * [OUTPUT]: 导出 WorkCard 3:4 极简黑白画廊卡片组件（点击回传 DOMRect 支持卡片原点 FLIP 展开动效；仅视频卡片右上角保留圆形播放标记）
+ * [INPUT]: 依赖 react、motion/react、lucide-react、src/lib/utils.ts 与 src/types/portfolio.ts
+ * [OUTPUT]: 导出 WorkCard 3:4 极简黑白画廊卡片组件（小红书式微缩 LQIP 高斯模糊预加载渐显、卡片原点 FLIP 回传 DOMRect；仅视频卡片保留圆形播放标记）
  * [POS]: src/components 的画廊网格单元格，标记 data-work-slug 便于灯箱关闭时精准回弹定位
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { Play } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import type { WorkListItem } from '@/types/portfolio';
 
 export interface CardOriginRect {
@@ -26,9 +27,21 @@ interface WorkCardProps {
 
 export function WorkCard({ work, index, onOpen }: WorkCardProps) {
   const frameRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+  const [loaded, setLoaded] = useState(false);
+
   const isLcp = index < 2;
-  const isAboveFold = index < 10;
-  const delay = Math.min((index % 10) * 0.02, 0.18);
+  const isAboveFold = index < 12;
+  const delay = Math.min((index % 12) * 0.018, 0.16);
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setLoaded(true);
+    } else {
+      setLoaded(false);
+    }
+  }, [work.coverUrl]);
 
   return (
     <motion.article
@@ -42,7 +55,7 @@ export function WorkCard({ work, index, onOpen }: WorkCardProps) {
       whileTap={{ scale: 0.985 }}
       onContextMenu={(e) => e.preventDefault()}
       onDragStart={(e) => e.preventDefault()}
-      className="group relative"
+      className={cn('group relative', !isAboveFold && 'card-deferred')}
     >
       <a
         href={`/works/${encodeURIComponent(work.slug)}`}
@@ -69,20 +82,53 @@ export function WorkCard({ work, index, onOpen }: WorkCardProps) {
       >
         <div
           ref={frameRef}
-          className="relative aspect-[3/4] w-full overflow-hidden rounded-lg border border-border bg-surface transition-colors duration-200 group-hover:border-border-strong group-focus-visible:ring-2 group-focus-visible:ring-ring"
+          className="relative aspect-[3/4] w-full overflow-hidden rounded-lg border border-border bg-muted/70 transition-colors duration-200 group-hover:border-border-strong group-focus-visible:ring-2 group-focus-visible:ring-ring"
         >
-          {work.coverUrl && (
+          {/* Layer 0: Instant Gaussian-blurred LQIP ambient placeholder (Xiaohongshu style) */}
+          {work.coverBlurDataUrl ? (
             <img
-              src={work.coverUrl}
-              alt={work.media[0]?.alt || work.displayTitle}
-              width={work.coverWidth || 900}
-              height={work.coverHeight || 1200}
+              src={work.coverBlurDataUrl}
+              alt=""
+              aria-hidden="true"
               draggable={false}
-              fetchPriority={isLcp ? 'high' : undefined}
-              loading={isAboveFold ? undefined : 'lazy'}
-              decoding={isAboveFold ? 'sync' : 'async'}
-              className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+              className={cn(
+                'pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-center blur-[18px] transition-opacity duration-500 ease-out will-change-[opacity]',
+                loaded ? 'opacity-0' : 'opacity-100'
+              )}
             />
+          ) : (
+            <div
+              aria-hidden="true"
+              className={cn(
+                'skeleton-shimmer pointer-events-none absolute inset-0 transition-opacity duration-500',
+                loaded ? 'opacity-0' : 'opacity-100'
+              )}
+            />
+          )}
+
+          {/* Layer 1: High-res cover with progressive blur-to-sharp reveal + hover zoom */}
+          {work.coverUrl && (
+            <div className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+              <img
+                ref={imgRef}
+                src={work.coverUrl}
+                alt={work.media[0]?.alt || work.displayTitle}
+                width={work.coverWidth || 900}
+                height={work.coverHeight || 1200}
+                draggable={false}
+                fetchPriority={isLcp ? 'high' : undefined}
+                loading={isAboveFold ? undefined : 'lazy'}
+                decoding="async"
+                onLoad={() => setLoaded(true)}
+                onError={() => setLoaded(true)}
+                className={cn(
+                  'h-full w-full object-cover object-center transition-[opacity,filter,transform] duration-500 ease-out will-change-[opacity,filter,transform] motion-reduce:transition-none',
+                  loaded
+                    ? 'scale-100 opacity-100 blur-0'
+                    : 'scale-[1.05] opacity-0 blur-md'
+                )}
+              />
+            </div>
           )}
 
           {/* Subtle monochrome scrim */}

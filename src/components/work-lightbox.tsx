@@ -1,5 +1,5 @@
 /**
- * [INPUT]: 依赖 react、@radix-ui/react-dialog、motion/react、lucide-react、src/components/ui/*、src/components/prompt-panel.tsx 与 src/components/providers.tsx
+ * [INPUT]: 依赖 react、@radix-ui/react-dialog、motion/react、lucide-react、src/components/ui/*、src/components/work-media-stage.tsx、src/components/prompt-panel.tsx 与 src/components/providers.tsx
  * [OUTPUT]: 导出 WorkLightbox 卡片原点 FLIP 弹簧分屏灯箱（从点击卡片中心绽放并在关闭时平滑回弹归位）
  * [POS]: src/components 的主画廊详情弹窗层，支持图片与视频轮播、滚轮/触控/键盘切换、按需双语提示词与上下组作品切换
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
@@ -12,14 +12,13 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
-  ChevronLeft,
-  ChevronRight,
   ExternalLink,
   Link2,
   X,
 } from 'lucide-react';
 import { useAppContext } from '@/components/providers';
 import { PromptPanel } from '@/components/prompt-panel';
+import { WorkMediaStage } from '@/components/work-media-stage';
 import type { CardOriginRect } from '@/components/work-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -29,7 +28,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { cn } from '@/lib/utils';
 import type { WorkListItem } from '@/types/portfolio';
 
 interface WorkLightboxProps {
@@ -41,25 +39,6 @@ interface WorkLightboxProps {
   onNextWork: () => void;
   onClose: () => void;
 }
-
-function padTwo(n: number): string {
-  return String(n).padStart(2, '0');
-}
-
-const slideVariants = {
-  enter: (direction: number) => ({
-    x: direction > 0 ? 28 : direction < 0 ? -28 : 0,
-    opacity: 0,
-  }),
-  center: {
-    x: 0,
-    opacity: 1,
-  },
-  exit: (direction: number) => ({
-    x: direction > 0 ? -28 : direction < 0 ? 28 : 0,
-    opacity: 0,
-  }),
-};
 
 function computeFlipVector(rect: CardOriginRect | null) {
   if (!rect || typeof window === 'undefined') {
@@ -87,8 +66,6 @@ export function WorkLightbox({
   onClose,
 }: WorkLightboxProps) {
   const { locale, copyText } = useAppContext();
-  const touchStartX = useRef<number | null>(null);
-  const wheelLockRef = useRef<number>(0);
   const loadedPromptRef = useRef<string | null>(null);
   const [slideIndex, setSlideIndex] = useState(0);
   const [direction, setDirection] = useState(0);
@@ -253,173 +230,21 @@ export function WorkLightbox({
                   }}
                   className="pointer-events-auto grid h-[min(86dvh,820px)] w-[min(92vw,1060px)] grid-cols-1 grid-rows-[minmax(0,52dvh)_minmax(0,1fr)] overflow-hidden rounded-2xl border border-border bg-background text-foreground shadow-2xl outline-none overscroll-contain lg:grid-cols-[minmax(0,63%)_minmax(0,37%)] lg:grid-rows-1"
                 >
-                  {/* Left Media Stage (~63%, theme-adaptive canvas) */}
-                  <div className="relative flex min-h-0 min-w-0 flex-col bg-muted/60 text-foreground dark:bg-zinc-950 dark:text-zinc-50 lg:rounded-l-2xl">
-                    {/* Top-right floating 01 / 04 pill counter */}
-                    {!work.isVideo && totalSlides > 0 && (
-                      <div
-                        aria-live="polite"
-                        className="pointer-events-none absolute right-3.5 top-3.5 z-20 rounded-full border border-border/80 bg-background/80 px-2.5 py-1 font-mono text-[11px] tabular-nums tracking-wider text-foreground backdrop-blur-md dark:border-white/15 dark:bg-zinc-950/70 dark:text-zinc-100"
-                      >
-                        {padTwo(slideIndex + 1)} / {padTwo(totalSlides)}
-                      </div>
-                    )}
-
-                    <div
-                      className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-3 sm:p-5 touch-pan-y"
-                      onTouchStart={(e) => {
-                        touchStartX.current = e.touches[0]?.clientX ?? null;
-                      }}
-                      onTouchEnd={(e) => {
-                        if (
-                          touchStartX.current === null ||
-                          work.isVideo ||
-                          totalSlides <= 1
-                        ) {
-                          return;
-                        }
-                        const endX =
-                          e.changedTouches[0]?.clientX ?? touchStartX.current;
-                        const delta = endX - touchStartX.current;
-                        touchStartX.current = null;
-                        if (Math.abs(delta) > 40) {
-                          if (delta > 0) goPrev();
-                          else goNext();
-                        }
-                      }}
-                      onWheel={(e) => {
-                        if (work.isVideo || totalSlides <= 1) return;
-                        if (Math.abs(e.deltaX) < 32) return;
-                        const now = Date.now();
-                        if (now - wheelLockRef.current < 320) return;
-                        wheelLockRef.current = now;
-                        if (e.deltaX > 0) goNext();
-                        else goPrev();
-                      }}
-                    >
-                      {work.isVideo && work.videoUrl ? (
-                        <video
-                          key={work.videoUrl}
-                          src={work.videoUrl}
-                          poster={work.coverUrl || undefined}
-                          width={work.coverWidth}
-                          height={work.coverHeight}
-                          controls
-                          playsInline
-                          autoPlay
-                          loop
-                          className="h-full w-full object-contain"
-                        />
-                      ) : (
-                        <AnimatePresence
-                          mode="wait"
-                          custom={direction}
-                          initial={false}
-                        >
-                          {activeSlide?.url && (
-                            <motion.img
-                              key={`${work.slug}-${slideIndex}`}
-                              custom={direction}
-                              variants={slideVariants}
-                              initial="enter"
-                              animate="center"
-                              exit="exit"
-                              transition={{
-                                duration: 0.22,
-                                ease: [0.22, 1, 0.36, 1],
-                              }}
-                              src={activeSlide.url}
-                              alt={activeSlide.alt || work.displayTitle}
-                              width={activeSlide.width || work.coverWidth}
-                              height={activeSlide.height || work.coverHeight}
-                              draggable={false}
-                              decoding="sync"
-                              className="max-h-full max-w-full select-none object-contain"
-                            />
-                          )}
-                        </AnimatePresence>
-                      )}
-
-                      {!work.isVideo && totalSlides > 1 && (
-                        <>
-                          <button
-                            type="button"
-                            aria-label={locale.prevSlide}
-                            onClick={goPrev}
-                            className="group/nav absolute inset-y-0 left-0 flex w-1/3 cursor-pointer items-center justify-start px-3 focus-visible:outline-none"
-                          >
-                            <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/80 bg-background/80 text-foreground opacity-85 backdrop-blur-md transition-all group-hover/nav:scale-105 group-hover/nav:border-foreground/50 group-hover/nav:opacity-100 dark:border-white/15 dark:bg-zinc-950/65 dark:text-zinc-100 dark:group-hover/nav:border-white/55">
-                              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                            </span>
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={locale.nextSlide}
-                            onClick={goNext}
-                            className="group/nav absolute inset-y-0 right-0 flex w-1/3 cursor-pointer items-center justify-end px-3 focus-visible:outline-none"
-                          >
-                            <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/80 bg-background/80 text-foreground opacity-85 backdrop-blur-md transition-all group-hover/nav:scale-105 group-hover/nav:border-foreground/50 group-hover/nav:opacity-100 dark:border-white/15 dark:bg-zinc-950/65 dark:text-zinc-100 dark:group-hover/nav:border-white/55">
-                              <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                            </span>
-                          </button>
-                        </>
-                      )}
-                    </div>
-
-                    {/* Bottom Mini-Thumbnail Filmstrip */}
-                    {!work.isVideo && totalSlides > 1 && (
-                      <div className="border-t border-border bg-surface/95 px-3 py-2 dark:border-zinc-800/80 dark:bg-zinc-950/95">
-                        <div
-                          className="no-scrollbar mx-auto flex max-w-full items-center justify-center gap-1.5 overflow-x-auto py-0.5"
-                          role="list"
-                          aria-label="Thumbnails"
-                        >
-                          {imageSlides.map((item, idx) => {
-                            const isCurrent = idx === slideIndex;
-                            return (
-                              <button
-                                key={`${work.slug}-thumb-${idx}`}
-                                type="button"
-                                aria-label={`${work.displayTitle} ${idx + 1} / ${totalSlides}`}
-                                aria-pressed={isCurrent}
-                                onClick={() => {
-                                  setDirection(idx > slideIndex ? 1 : -1);
-                                  setSlideIndex(idx);
-                                }}
-                                className={cn(
-                                  'relative h-12 w-9 shrink-0 cursor-pointer overflow-hidden rounded-sm bg-muted transition-opacity dark:bg-zinc-900',
-                                  isCurrent
-                                    ? 'opacity-100'
-                                    : 'opacity-45 hover:opacity-85'
-                                )}
-                              >
-                                <img
-                                  src={item.thumbUrl}
-                                  alt=""
-                                  draggable={false}
-                                  loading="lazy"
-                                  decoding="async"
-                                  className="h-full w-full object-cover"
-                                />
-                                {isCurrent && (
-                                  <motion.span
-                                    layoutId="active-thumb"
-                                    transition={{
-                                      type: 'spring',
-                                      stiffness: 520,
-                                      damping: 34,
-                                    }}
-                                    className="pointer-events-none absolute inset-0 rounded-sm ring-2 ring-inset ring-foreground dark:ring-white"
-                                    aria-hidden="true"
-                                  />
-                                )}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                  {/* Left Media Stage (~63%, Xiaohongshu full-bleed stage) */}
+                  <WorkMediaStage
+                    work={work}
+                    imageSlides={imageSlides}
+                    slideIndex={slideIndex}
+                    direction={direction}
+                    onPrev={goPrev}
+                    onNext={goNext}
+                    onSelectSlide={(idx) => {
+                      setDirection(idx > slideIndex ? 1 : -1);
+                      setSlideIndex(idx);
+                    }}
+                    enableWheel
+                    className="lg:rounded-l-2xl"
+                  />
 
                   {/* Right Detail Pane (~37%, staggered micro-fade entrance) */}
                   <motion.aside

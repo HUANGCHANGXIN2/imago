@@ -42,6 +42,7 @@ export interface WorkListItem {
   isVideo: boolean;
   videoUrl: string | null;
   coverUrl: string;
+  coverBlurDataUrl?: string | null;
   coverWidth: number;
   coverHeight: number;
   imageCount: number;

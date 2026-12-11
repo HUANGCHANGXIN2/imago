@@ -1,5 +1,5 @@
 /**
- * [INPUT]: 依赖 node:fs、node:path、src/lib/db.ts、src/lib/cdn.ts 与根 data/works.json
+ * [INPUT]: 依赖 node:fs、node:path、src/lib/db.ts、src/lib/cdn.ts 与根 data/works.json、data/lqip-manifest.json
  * [OUTPUT]: 导出 getHealthSummary、queryWorks、getWorkBySlug 与 getWorkPromptBySlug（双语提示词契约）
  * [POS]: src/lib 的双模数据仓储，提供 Neon 瞬态重试、60s 作品列表 TTL 缓存（含并发去重与未迁移列降级兼容）、本地 JSON 回退与零 prompt 正文列表泄露边界
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
@@ -122,6 +122,8 @@ interface WorksCacheEntry {
 let cachedRawWorks: RawWorksFile | null = null;
 let cachedRawWorksMtimeMs: number | null = null;
 let cachedLocalWorksBySlug: Map<string, RawWorkRecord> | null = null;
+let cachedLqipMap: Map<string, string> | null = null;
+let cachedLqipMtimeMs: number | null = null;
 let cachedWorksEntry: WorksCacheEntry | null = null;
 let inflightWorksLoad: Promise<{
   items: WorkListItem[];
@@ -211,6 +213,32 @@ function tryGetLocalWorksBySlug(): Map<string, RawWorkRecord> {
   }
 }
 
+function getLqipMap(): Map<string, string> {
+  const fullPath = path.join(DATA_DIR, 'lqip-manifest.json');
+  try {
+    if (!fs.existsSync(fullPath)) return new Map();
+    const mtimeMs = fs.statSync(fullPath).mtimeMs;
+    if (!cachedLqipMap || cachedLqipMtimeMs !== mtimeMs) {
+      const parsed = JSON.parse(fs.readFileSync(fullPath, 'utf-8')) as {
+        items?: Record<string, string>;
+      };
+      const map = new Map<string, string>();
+      if (parsed.items && typeof parsed.items === 'object') {
+        for (const [slug, uri] of Object.entries(parsed.items)) {
+          if (typeof uri === 'string' && uri.startsWith('data:image/')) {
+            map.set(slug, uri);
+          }
+        }
+      }
+      cachedLqipMap = map;
+      cachedLqipMtimeMs = mtimeMs;
+    }
+    return cachedLqipMap;
+  } catch {
+    return new Map();
+  }
+}
+
 function mapMediaList(
   media: RawWorkMedia[] | undefined,
   fallbackTitle: string
@@ -232,7 +260,10 @@ function mapMediaList(
   });
 }
 
-function mapRawWorkToListItem(raw: RawWorkRecord): WorkListItem {
+function mapRawWorkToListItem(
+  raw: RawWorkRecord,
+  lqipMap: Map<string, string>
+): WorkListItem {
   const displayTitle = raw.displayTitle || raw.title;
   const media = mapMediaList(raw.media, displayTitle);
   const coverUrl = resolveAssetUrl(
@@ -263,6 +294,7 @@ function mapRawWorkToListItem(raw: RawWorkRecord): WorkListItem {
     isVideo: Boolean(raw.isVideo),
     videoUrl: videoUrl || null,
     coverUrl,
+    coverBlurDataUrl: lqipMap.get(raw.slug) ?? null,
     coverWidth: raw.coverWidth ?? media[0]?.width ?? 900,
     coverHeight: raw.coverHeight ?? media[0]?.height ?? 1200,
     imageCount:
@@ -274,6 +306,7 @@ function mapRawWorkToListItem(raw: RawWorkRecord): WorkListItem {
 
 function mapNeonRowToListItem(
   row: NeonWorkRow,
+  lqipMap: Map<string, string>,
   localWork?: RawWorkRecord
 ): WorkListItem {
   const displayTitle = row.display_title || row.title;
@@ -311,6 +344,7 @@ function mapNeonRowToListItem(
     videoUrl:
       row.is_video && row.video_path ? resolveAssetUrl(row.video_path) : null,
     coverUrl: resolveAssetUrl(row.cover_path),
+    coverBlurDataUrl: lqipMap.get(row.slug) ?? null,
     coverWidth: row.cover_width ?? media[0]?.width ?? 900,
     coverHeight: row.cover_height ?? media[0]?.height ?? 1200,
     imageCount:
@@ -422,6 +456,8 @@ async function loadAllWorkListItems(): Promise<{
     return inflightWorksLoad;
   }
 
+  const lqipMap = getLqipMap();
+
   const loadPromise = (async () => {
     if (sql) {
       let rows: NeonWorkRow[];
@@ -455,7 +491,7 @@ async function loadAllWorkListItems(): Promise<{
       }
 
       const items = rows.map((row) =>
-        mapNeonRowToListItem(row, localWorksBySlug.get(row.slug))
+        mapNeonRowToListItem(row, lqipMap, localWorksBySlug.get(row.slug))
       );
       cachedWorksEntry = {
         items,
@@ -466,7 +502,7 @@ async function loadAllWorkListItems(): Promise<{
     }
 
     const rawFile = getLocalRawWorks();
-    const items = rawFile.works.map((w) => mapRawWorkToListItem(w));
+    const items = rawFile.works.map((w) => mapRawWorkToListItem(w, lqipMap));
     cachedWorksEntry = {
       items,
       dataSource: 'local',

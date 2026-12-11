@@ -6,7 +6,7 @@
  */
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUp, Search, X } from 'lucide-react';
 import { useAppContext } from '@/components/providers';
@@ -50,6 +50,9 @@ function measureCardRect(slug: string): CardOriginRect | null {
   return { left: r.left, top: r.top, width: r.width, height: r.height };
 }
 
+const INITIAL_BATCH_SIZE = 32;
+const BATCH_INCREMENT = 32;
+
 const DENSITY_GRID_CLASS: Record<GridDensity, string> = {
   3: 'grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-3',
   4: 'grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4',
@@ -68,6 +71,8 @@ export function GalleryShell({
   const [activeWorkSlug, setActiveWorkSlug] = useState<string | null>(null);
   const [originRect, setOriginRect] = useState<CardOriginRect | null>(null);
   const [showBackTop, setShowBackTop] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_BATCH_SIZE);
+  const loadMoreRef = useRef<HTMLDivElement>(null);
 
   // Sync URL hash (#video vs #photo/empty) and browser history state
   useEffect(() => {
@@ -176,6 +181,36 @@ export function GalleryShell({
     }
     return sorted;
   }, [initialWorks, activeTab, searchQuery, sortMode, locale.tags]);
+
+  // Reset progressive batch window when switching tab, search, or sort
+  useEffect(() => {
+    setVisibleCount(INITIAL_BATCH_SIZE);
+  }, [activeTab, searchQuery, sortMode]);
+
+  const hasMoreToRender = visibleCount < displayedWorks.length;
+
+  useEffect(() => {
+    if (!hasMoreToRender) return;
+    const sentinel = loadMoreRef.current;
+    if (!sentinel || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisibleCount((prev) =>
+            Math.min(prev + BATCH_INCREMENT, displayedWorks.length)
+          );
+        }
+      },
+      { rootMargin: '600px 0px' }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMoreToRender, displayedWorks.length]);
+
+  const visibleWorks = useMemo(
+    () => displayedWorks.slice(0, visibleCount),
+    [displayedWorks, visibleCount]
+  );
 
   const activeWork = useMemo<WorkListItem | null>(() => {
     if (!activeWorkSlug) return null;
@@ -293,24 +328,33 @@ export function GalleryShell({
       {/* Main Gallery Grid */}
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-20 pt-6 sm:px-8 sm:pt-7">
         {displayedWorks.length > 0 ? (
-          <section
-            key={activeTab}
-            aria-label={
-              activeTab === 'video' ? locale.tabVideos : locale.tabPhotos
-            }
-            className={cn('grid transition-all', DENSITY_GRID_CLASS[density])}
-          >
-            <AnimatePresence mode="popLayout" initial={false}>
-              {displayedWorks.map((work, idx) => (
-                <WorkCard
-                  key={work.slug}
-                  work={work}
-                  index={idx}
-                  onOpen={handleOpenWork}
-                />
-              ))}
-            </AnimatePresence>
-          </section>
+          <>
+            <section
+              key={activeTab}
+              aria-label={
+                activeTab === 'video' ? locale.tabVideos : locale.tabPhotos
+              }
+              className={cn('grid transition-all', DENSITY_GRID_CLASS[density])}
+            >
+              <AnimatePresence mode="popLayout" initial={false}>
+                {visibleWorks.map((work, idx) => (
+                  <WorkCard
+                    key={work.slug}
+                    work={work}
+                    index={idx}
+                    onOpen={handleOpenWork}
+                  />
+                ))}
+              </AnimatePresence>
+            </section>
+            {hasMoreToRender && (
+              <div
+                ref={loadMoreRef}
+                aria-hidden="true"
+                className="h-16 w-full"
+              />
+            )}
+          </>
         ) : (
           <div className="flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border text-center">
             <p className="text-sm text-muted-foreground">{locale.emptyState}</p>
