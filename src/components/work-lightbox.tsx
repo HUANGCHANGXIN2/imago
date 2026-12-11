@@ -232,7 +232,7 @@ export function WorkLightbox({
                   }}
                   className="pointer-events-auto flex max-h-[92dvh] w-[min(95vw,640px)] flex-col overflow-y-auto rounded-2xl bg-background text-foreground shadow-2xl ring-1 ring-black/10 outline-none overscroll-contain dark:ring-white/12 lg:grid lg:h-[min(86dvh,820px)] lg:max-h-none lg:w-[min(92vw,1060px)] lg:grid-cols-[minmax(0,63%)_minmax(0,37%)] lg:grid-rows-1 lg:overflow-hidden"
                 >
-                  {/* Left Media Stage (mobile: bounded full-bleed hero; desktop: 63% full-height stage) */}
+                  {/* Left Media Stage (mobile: natural photo aspect for 100% uncropped view; desktop: 63% full-height stage) */}
                   <WorkMediaStage
                     work={work}
                     imageSlides={imageSlides}
@@ -245,7 +245,7 @@ export function WorkLightbox({
                       setSlideIndex(idx);
                     }}
                     enableWheel
-                    className="h-[46dvh] min-h-[260px] max-h-[440px] shrink-0 lg:h-full lg:min-h-0 lg:max-h-none"
+                    className="h-auto w-full shrink-0 [aspect-ratio:var(--stage-aspect)] lg:h-full lg:[aspect-ratio:auto]"
                   />
 
                   {/* Right Detail Pane (~37%, staggered micro-fade entrance) */}

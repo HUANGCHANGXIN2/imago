@@ -182,7 +182,7 @@ export function WorkDetailView({ work }: WorkDetailViewProps) {
               setDirection(idx > slideIndex ? 1 : -1);
               setSlideIndex(idx);
             }}
-            className="aspect-[3/4] sm:min-h-[66dvh] lg:aspect-auto lg:h-[min(82dvh,820px)]"
+            className="h-auto w-full [aspect-ratio:var(--stage-aspect)] lg:h-[min(82dvh,820px)] lg:[aspect-ratio:auto]"
           />
 
           {/* Right Detail Sidebar */}

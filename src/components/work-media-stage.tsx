@@ -6,7 +6,7 @@
  */
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAppContext } from '@/components/providers';
@@ -166,10 +166,18 @@ export function WorkMediaStage({
     setInitialLoaded(true);
   }, []);
 
+  const stageWidth = activeSlide?.width || work.coverWidth || 900;
+  const stageHeight = activeSlide?.height || work.coverHeight || 1200;
+  const stageAspect =
+    stageWidth > 0 && stageHeight > 0
+      ? Math.max(0.45, Math.min(2, stageWidth / stageHeight))
+      : 0.75;
+
   return (
     <div
+      style={{ '--stage-aspect': String(stageAspect) } as CSSProperties}
       className={cn(
-        'group/stage relative flex h-full w-full min-h-0 min-w-0 flex-col overflow-hidden bg-muted/60 text-foreground select-none touch-pan-y dark:bg-zinc-950 dark:text-zinc-50',
+        'group/stage relative h-full w-full min-h-0 min-w-0 overflow-hidden bg-muted/60 text-foreground select-none touch-pan-y dark:bg-zinc-950 dark:text-zinc-50',
         className
       )}
       onTouchStart={(e) => {
@@ -212,7 +220,7 @@ export function WorkMediaStage({
       )}
 
       {/* Full-bleed edge-to-edge Media Surface */}
-      <div className="relative h-full w-full min-h-0 flex-1 overflow-hidden">
+      <div className="absolute inset-0 overflow-hidden">
         {work.isVideo && work.videoUrl ? (
           <video
             key={work.videoUrl}
