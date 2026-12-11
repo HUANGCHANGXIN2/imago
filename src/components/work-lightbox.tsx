@@ -190,20 +190,22 @@ export function WorkLightbox({
                 asChild
                 forceMount
                 onPointerDownOutside={(e) => {
-                  if (
-                    (e.target as HTMLElement | null)?.closest(
-                      '[data-original-viewer="true"]'
-                    )
-                  ) {
+                  if (document.querySelector('[data-original-viewer="true"]')) {
+                    e.preventDefault();
+                  }
+                }}
+                onFocusOutside={(e) => {
+                  if (document.querySelector('[data-original-viewer="true"]')) {
                     e.preventDefault();
                   }
                 }}
                 onInteractOutside={(e) => {
-                  if (
-                    (e.target as HTMLElement | null)?.closest(
-                      '[data-original-viewer="true"]'
-                    )
-                  ) {
+                  if (document.querySelector('[data-original-viewer="true"]')) {
+                    e.preventDefault();
+                  }
+                }}
+                onEscapeKeyDown={(e) => {
+                  if (document.querySelector('[data-original-viewer="true"]')) {
                     e.preventDefault();
                   }
                 }}

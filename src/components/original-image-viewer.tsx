@@ -249,7 +249,7 @@ export function OriginalImageViewer({
             }
             onClose();
           }}
-          className="fixed inset-0 z-[80] flex cursor-zoom-out items-center justify-center overflow-hidden bg-black/38 backdrop-blur-md dark:bg-black/52"
+          className="pointer-events-auto fixed inset-0 z-[80] flex cursor-zoom-out items-center justify-center overflow-hidden bg-black/38 backdrop-blur-md dark:bg-black/52"
         >
           {/* Image Canvas (centered, natural px * scale, smooth zoom & rotate) */}
           <div
