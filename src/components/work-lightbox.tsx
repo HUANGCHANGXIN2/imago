@@ -325,7 +325,7 @@ export function WorkLightbox({
                     </div>
 
                     {/* Bottom Prev / Next Work Navigation */}
-                    <div className="sticky bottom-0 z-20 grid shrink-0 grid-cols-2 gap-2 border-t border-border bg-background/95 px-4 py-2.5 backdrop-blur-sm sm:px-5 sm:py-3 lg:static lg:bg-background lg:backdrop-blur-none">
+                    <div className="sticky bottom-0 z-20 grid shrink-0 grid-cols-2 gap-2 bg-background/95 px-4 pb-3.5 pt-1 backdrop-blur-sm sm:px-5 sm:pb-4 lg:static lg:bg-background lg:pt-0 lg:backdrop-blur-none">
                       <Button
                         type="button"
                         variant="outline"
