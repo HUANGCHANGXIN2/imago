@@ -167,8 +167,8 @@ export function WorkDetailView({ work }: WorkDetailViewProps) {
           />
 
           {/* Right Detail Sidebar */}
-          <aside className="flex flex-col gap-4 border-t border-border bg-background p-5 sm:p-6 lg:border-l lg:border-t-0">
-            <div className="space-y-2">
+          <aside className="flex flex-col gap-4 border-t border-border bg-background p-5 sm:p-6 lg:h-[min(82dvh,820px)] lg:min-h-0 lg:overflow-hidden lg:border-l lg:border-t-0">
+            <div className="shrink-0 space-y-2">
               <h1 className="font-sans text-2xl font-medium tracking-tight text-foreground">
                 {work.displayTitle}
               </h1>
@@ -200,7 +200,7 @@ export function WorkDetailView({ work }: WorkDetailViewProps) {
               variant="outline"
               size="sm"
               asChild
-              className="w-full justify-between"
+              className="w-full shrink-0 justify-between"
             >
               <a
                 href={ORIGINAL_SITE_URL}

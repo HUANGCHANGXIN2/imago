@@ -226,9 +226,9 @@ export function PromptPanel({
   ];
 
   return (
-    <div className="flex shrink-0 flex-col overflow-hidden rounded-md border border-border bg-surface">
+    <div className="flex shrink-0 flex-col overflow-hidden rounded-md border border-border bg-surface lg:min-h-0 lg:flex-1 lg:shrink">
       {/* Header: PROMPT heading + monochrome source indicator + 中文/EN segmented toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3.5 py-2">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border px-3.5 py-2">
         <div className="flex min-w-0 items-center gap-2">
           <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-foreground">
             <Sparkles className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
@@ -294,7 +294,7 @@ export function PromptPanel({
       </div>
 
       {/* Scrollable Prompt Content */}
-      <div className="min-h-[120px] max-h-[42dvh] overflow-y-auto p-3.5 overscroll-contain lg:max-h-[300px]">
+      <div className="min-h-[120px] max-h-[42dvh] overflow-y-auto p-3.5 overscroll-contain lg:min-h-0 lg:max-h-none lg:flex-1">
         {loading ? (
           <div className="space-y-2.5" aria-busy="true" aria-label="Loading prompt">
             <Skeleton className="h-3 w-5/6" />
@@ -330,7 +330,7 @@ export function PromptPanel({
       </div>
 
       {/* Footer: Character Count + Copy Active Language Button */}
-      <div className="flex items-center justify-between gap-2 border-t border-border/80 bg-background/40 px-3.5 py-1.5">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border/80 bg-background/40 px-3.5 py-1.5">
         <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
           {!loading && charCount > 0
             ? `${charCount.toLocaleString()} ${locale.promptChars}`

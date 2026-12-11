@@ -265,9 +265,9 @@ export function WorkLightbox({
                     transition={{ duration: 0.22, delay: 0.08, ease: 'easeOut' }}
                     className="flex shrink-0 flex-col border-t border-border bg-background lg:min-h-0 lg:shrink lg:overflow-hidden lg:border-l lg:border-t-0"
                   >
-                    {/* Scrollable Detail Content */}
-                    <div className="flex flex-col gap-4 p-4 sm:p-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain">
-                      <div className="space-y-2">
+                    {/* Detail Content (desktop: PromptPanel flex-fills remaining height; mobile: natural flow) */}
+                    <div className="flex flex-col gap-4 p-4 sm:p-5 lg:min-h-0 lg:flex-1 lg:overflow-hidden">
+                      <div className="shrink-0 space-y-2">
                         <DialogPrimitive.Title className="font-sans text-lg font-medium leading-snug tracking-tight text-foreground sm:text-xl">
                           {work.displayTitle}
                         </DialogPrimitive.Title>
@@ -303,7 +303,7 @@ export function WorkLightbox({
                         variant="outline"
                         size="sm"
                         asChild
-                        className="w-full justify-between"
+                        className="w-full shrink-0 justify-between"
                       >
                         <a
                           href={ORIGINAL_SITE_URL}
