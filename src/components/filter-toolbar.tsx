@@ -1,7 +1,7 @@
 /**
  * [INPUT]: 依赖 motion/react、lucide-react、src/lib/i18n.ts、src/components/ui/* 与 src/types/portfolio.ts
- * [OUTPUT]: 导出 FilterToolbar 控制栏（不吸顶；极简 2 项 图片/视频 分段切换 + 桌面 3/4/5 列密度切换 + 排序菜单）与 MediaTab 类型
- * [POS]: src/components 的主画廊控制条，同步 #video / #photo URL hash
+ * [OUTPUT]: 导出 FilterToolbar 控制栏（不吸顶；3 项 图片/视频/我的作品 分段切换 + 桌面 3/4/5 列密度切换 + 排序菜单）与 MediaTab 类型
+ * [POS]: src/components 的主画廊控制条，同步 #video / #creations / #photo URL hash
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 'use client';
@@ -15,6 +15,7 @@ import {
   Grid3x3,
   Image as ImageIcon,
   LayoutGrid,
+  Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -32,16 +33,20 @@ import type { ImagoLocale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { GridDensity, SortMode, WorksFacets } from '@/types/portfolio';
 
-export type MediaTab = 'photo' | 'video';
+export type MediaTab = 'photo' | 'video' | 'creations';
 
 export function formatMediaHash(tab: MediaTab): string {
-  return tab === 'video' ? '#video' : '';
+  if (tab === 'video') return '#video';
+  if (tab === 'creations') return '#creations';
+  return '';
 }
 
 interface FilterToolbarProps {
   activeTab: MediaTab;
   locale: ImagoLocale;
   facets: WorksFacets;
+  creationsCount?: number;
+  creationsLabel?: string;
   density: GridDensity;
   sortMode: SortMode;
   onSelectTab: (tab: MediaTab) => void;
@@ -53,6 +58,8 @@ export function FilterToolbar({
   activeTab,
   locale,
   facets,
+  creationsCount = 0,
+  creationsLabel = '我的作品',
   density,
   sortMode,
   onSelectTab,
@@ -79,6 +86,13 @@ export function FilterToolbar({
       count: facets.video,
       href: '#video',
       Icon: Film,
+    },
+    {
+      key: 'creations',
+      label: creationsLabel,
+      count: creationsCount,
+      href: '#creations',
+      Icon: Sparkles,
     },
   ];
 
@@ -157,7 +171,8 @@ export function FilterToolbar({
           </div>
         </nav>
 
-        {/* Right: Grid Density (3/4/5 cols on desktop) + Sort Dropdown */}
+        {/* Right: Grid Density (3/4/5 cols on desktop) + Sort Dropdown (gallery tabs only) */}
+        {activeTab !== 'creations' && (
         <div className="flex shrink-0 items-center gap-2">
           <div
             role="group"
@@ -233,6 +248,7 @@ export function FilterToolbar({
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
+        )}
       </div>
     </div>
   );

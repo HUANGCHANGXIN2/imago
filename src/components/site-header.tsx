@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 react、next/link、motion/react、lucide-react、src/lib/i18n.ts、src/components/imago-logo.tsx、src/components/providers.tsx 与 src/components/ui/*
- * [OUTPUT]: 导出 SiteHeader 56px 极简黑白顶栏（左侧 IMAGO 几何标志、右侧四语种与明暗主题切换，无边框无阴影毛玻璃）
+ * [OUTPUT]: 导出 SiteHeader 56px 极简黑白顶栏（左侧 IMAGO 几何标志、右侧实时生成状态徽标、四语种与明暗主题切换）
  * [POS]: src/components 的全局顶部导航壳，复用于 /works 与 /works/[slug] 页面
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -33,9 +33,15 @@ import { cn } from '@/lib/utils';
 
 interface SiteHeaderProps {
   onResetFilters?: () => void;
+  activeJobCount?: number;
+  onJumpToQueue?: () => void;
 }
 
-export function SiteHeader({ onResetFilters }: SiteHeaderProps) {
+export function SiteHeader({
+  onResetFilters,
+  activeJobCount = 0,
+  onJumpToQueue,
+}: SiteHeaderProps) {
   const { theme, lang, locale, toggleTheme, setLang } = useAppContext();
 
   return (
@@ -43,7 +49,7 @@ export function SiteHeader({ onResetFilters }: SiteHeaderProps) {
       <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-8">
         {/* Left: Geometric Brand Mark + IMAGO Wordmark */}
         <Link
-          href="/works"
+          href="/"
           aria-label={BRAND_NAME}
           onClick={() => onResetFilters?.()}
           className="group inline-flex shrink-0 items-center gap-2.5 text-foreground"
@@ -56,11 +62,24 @@ export function SiteHeader({ onResetFilters }: SiteHeaderProps) {
           </span>
         </Link>
 
-        {/* Right: 4-Language Switcher + Dark/Light Theme Toggle */}
+        {/* Right: Active Queue Pulse + 4-Language Switcher + Dark/Light Theme Toggle */}
         <nav
           className="flex shrink-0 items-center gap-2"
           aria-label="Workspace controls"
         >
+          {activeJobCount > 0 && (
+            <button
+              type="button"
+              onClick={() => onJumpToQueue?.()}
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-border-strong bg-surface px-2.5 font-mono text-[11px] font-medium text-foreground transition-colors hover:border-foreground"
+            >
+              <span
+                className="h-1.5 w-1.5 animate-pulse rounded-full bg-foreground"
+                aria-hidden="true"
+              />
+              <span className="tabular-nums">{activeJobCount}</span>
+            </button>
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button

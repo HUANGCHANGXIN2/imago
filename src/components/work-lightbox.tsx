@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Film, Sparkles, X } from 'lucide-react';
 import { useAppContext } from '@/components/providers';
 import { PromptPanel } from '@/components/prompt-panel';
 import { WorkMediaStage } from '@/components/work-media-stage';
@@ -17,6 +17,7 @@ import type { CardOriginRect } from '@/components/work-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ORIGINAL_SITE_URL } from '@/lib/i18n';
+import { getStudioLocale } from '@/lib/studio-i18n';
 import type { WorkListItem } from '@/types/portfolio';
 
 interface WorkLightboxProps {
@@ -27,6 +28,9 @@ interface WorkLightboxProps {
   onPrevWork: () => void;
   onNextWork: () => void;
   onClose: () => void;
+  inlinePrompt?: { promptZh: string | null; promptEn: string | null } | null;
+  onRemixWork?: (work: WorkListItem, promptText: string | null) => void;
+  onUseAsFirstFrame?: (imageUrl: string, promptText: string | null) => void;
 }
 
 function computeFlipVector(rect: CardOriginRect | null) {
@@ -53,8 +57,12 @@ export function WorkLightbox({
   onPrevWork,
   onNextWork,
   onClose,
+  inlinePrompt = null,
+  onRemixWork,
+  onUseAsFirstFrame,
 }: WorkLightboxProps) {
-  const { locale, copyText } = useAppContext();
+  const { lang, locale, copyText } = useAppContext();
+  const studioLocale = getStudioLocale(lang);
   const loadedPromptRef = useRef<string | null>(null);
   const [slideIndex, setSlideIndex] = useState(0);
   const [direction, setDirection] = useState(0);
@@ -297,33 +305,79 @@ export function WorkLightbox({
                         slug={work.slug}
                         hasPrompt={work.hasPrompt}
                         promptSource={work.promptSource}
+                        inlinePrompt={inlinePrompt}
                         onPromptReady={handlePromptReady}
                         copiedSignal={copiedSignal}
                       />
 
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        asChild
-                        className="w-full shrink-0 justify-between"
-                      >
-                        <a
-                          href={ORIGINAL_SITE_URL}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                      {/* Workbench Handoff Actions: Remix & Send to Video First Frame */}
+                      {(onRemixWork || (!work.isVideo && onUseAsFirstFrame)) && (
+                        <div className="grid shrink-0 grid-cols-1 gap-2 sm:grid-cols-2">
+                          {onRemixWork && (
+                            <Button
+                              type="button"
+                              variant="default"
+                              size="sm"
+                              className="w-full gap-1.5 text-xs"
+                              onClick={() =>
+                                onRemixWork(work, loadedPromptRef.current)
+                              }
+                            >
+                              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>{studioLocale.actionRemix}</span>
+                            </Button>
+                          )}
+                          {!work.isVideo && onUseAsFirstFrame && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="w-full gap-1.5 text-xs"
+                              onClick={() => {
+                                const currentImgUrl =
+                                  imageSlides[slideIndex]?.url || work.coverUrl;
+                                if (currentImgUrl) {
+                                  onUseAsFirstFrame(
+                                    currentImgUrl,
+                                    loadedPromptRef.current
+                                  );
+                                }
+                              }}
+                            >
+                              <Film className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span className="truncate">
+                                {studioLocale.actionToVideo}
+                              </span>
+                            </Button>
+                          )}
+                        </div>
+                      )}
+
+                      {!work.slug.startsWith('creation-') && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          asChild
+                          className="w-full shrink-0 justify-between"
                         >
-                          <span className="flex items-center gap-2 truncate">
-                            <span>{locale.visitOriginalSite}</span>
-                            <span className="font-mono text-[10px] text-muted-foreground">
-                              alexselin.com
+                          <a
+                            href={ORIGINAL_SITE_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <span className="flex items-center gap-2 truncate">
+                              <span>{locale.visitOriginalSite}</span>
+                              <span className="font-mono text-[10px] text-muted-foreground">
+                                alexselin.com
+                              </span>
                             </span>
-                          </span>
-                          <ArrowUpRight
-                            className="h-3.5 w-3.5 shrink-0 opacity-70"
-                            aria-hidden="true"
-                          />
-                        </a>
-                      </Button>
+                            <ArrowUpRight
+                              className="h-3.5 w-3.5 shrink-0 opacity-70"
+                              aria-hidden="true"
+                            />
+                          </a>
+                        </Button>
+                      )}
                     </div>
 
                     {/* Bottom Prev / Next Work Navigation */}

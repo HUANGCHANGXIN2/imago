@@ -53,6 +53,10 @@ interface PromptPanelProps {
   slug: string;
   hasPrompt: boolean;
   promptSource?: PromptSource | null;
+  inlinePrompt?: {
+    promptZh: string | null;
+    promptEn: string | null;
+  } | null;
   onPromptReady?: (promptText: string | null) => void;
   copiedSignal?: number;
 }
@@ -61,6 +65,7 @@ export function PromptPanel({
   slug,
   hasPrompt,
   promptSource = null,
+  inlinePrompt = null,
   onPromptReady,
   copiedSignal = 0,
 }: PromptPanelProps) {
@@ -105,6 +110,22 @@ export function PromptPanel({
     setCopied(false);
     setError(null);
 
+    if (inlinePrompt) {
+      setData({
+        slug,
+        hasPrompt: Boolean(inlinePrompt.promptZh || inlinePrompt.promptEn),
+        prompt: inlinePrompt.promptZh || inlinePrompt.promptEn,
+        promptZh: inlinePrompt.promptZh,
+        promptEn: inlinePrompt.promptEn,
+        promptSource: promptSource ?? 'original',
+        accessTier: 'public',
+        updatedAt: new Date().toISOString(),
+        dataSource: 'local',
+      });
+      setLoading(false);
+      return;
+    }
+
     if (!hasPrompt) {
       setData(null);
       setLoading(false);
@@ -137,7 +158,7 @@ export function PromptPanel({
     return () => {
       cancelled = true;
     };
-  }, [slug, hasPrompt]);
+  }, [slug, hasPrompt, inlinePrompt, promptSource]);
 
   const { zhText, enText, effectiveLang, activePromptText } = useMemo(() => {
     const zh = data?.promptZh?.trim() || null;

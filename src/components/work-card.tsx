@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { Play } from 'lucide-react';
+import { Play, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { WorkListItem } from '@/types/portfolio';
 
@@ -36,9 +36,17 @@ interface WorkCardProps {
   work: WorkListItem;
   index: number;
   onOpen: (work: WorkListItem, rect: CardOriginRect | null) => void;
+  onRemix?: (work: WorkListItem) => void;
+  remixLabel?: string;
 }
 
-export function WorkCard({ work, index, onOpen }: WorkCardProps) {
+export function WorkCard({
+  work,
+  index,
+  onOpen,
+  onRemix,
+  remixLabel = '做同款',
+}: WorkCardProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const [loaded, setLoaded] = useState(false);
@@ -181,6 +189,21 @@ export function WorkCard({ work, index, onOpen }: WorkCardProps) {
           )}
         </div>
       </button>
+
+      {/* Top-left hover quick action: Remix into IMAGO Workbench */}
+      {onRemix && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onRemix(work);
+          }}
+          className="absolute left-2 top-2 z-10 inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-white/15 bg-black/55 px-2.5 text-[11px] font-medium text-white opacity-0 shadow-sm backdrop-blur-md transition-all duration-200 hover:bg-black/80 focus-visible:opacity-100 group-hover:opacity-100"
+        >
+          <Sparkles className="h-3 w-3" aria-hidden="true" />
+          <span>{remixLabel}</span>
+        </button>
+      )}
     </motion.article>
   );
 }

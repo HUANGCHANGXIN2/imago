@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit",
+    "db:migrate": "node scripts/migrate-neon.mjs",
     "db:seed": "node scripts/seed-neon.mjs",
     "cdn:sync": "node scripts/sync-cdn.mjs"
   },

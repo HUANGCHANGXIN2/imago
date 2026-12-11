@@ -151,3 +151,40 @@
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Auto-sizing workbench prompt textarea (progressive enhancement via field-sizing: content) */
+.composer-textarea {
+  field-sizing: content;
+  width: 100%;
+  height: auto;
+  min-block-size: 3lh;
+  max-block-size: 9lh;
+  resize: none;
+}
+
+/* Native accessible monochrome progress bar for async generation tasks */
+progress.imago-progress {
+  appearance: none;
+  border: 0 solid;
+  overflow: clip;
+  border-radius: 9999px;
+  background: var(--muted);
+  height: 4px;
+  width: 100%;
+}
+
+progress.imago-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress.imago-progress::-webkit-progress-value {
+  background: var(--foreground);
+  border-radius: 9999px;
+  transition: inline-size 0.3s ease-out;
+}
+
+progress.imago-progress::-moz-progress-bar {
+  background: var(--foreground);
+  border-radius: 9999px;
+  transition: inline-size 0.3s ease-out;
+}

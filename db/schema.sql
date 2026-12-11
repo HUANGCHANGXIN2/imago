@@ -1,6 +1,6 @@
 -- [INPUT]: 无外部 SQL 依赖；供 scripts/seed-neon.mjs 与 Neon Postgres 执行
--- [OUTPUT]: 定义 works 与双语 work_prompts 核心表结构（含幂等增量列迁移）、查询索引及可选 Neon Auth RLS 策略模板
--- [POS]: db/ 的唯一数据库契约真源，隔离作品公开元数据与独立按需双语提示词存储
+-- [OUTPUT]: 定义 works、work_prompts、generation_jobs 与 prompt_revisions 核心表结构（含幂等迁移）、查询索引及可选 Neon Auth RLS 策略模板
+-- [POS]: db/ 的唯一数据库契约真源，隔离画廊作品元数据、双语提示词与工作台异步生成任务/提示词演化记录
 -- [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 
 CREATE TABLE IF NOT EXISTS works (
@@ -52,6 +52,54 @@ CREATE INDEX IF NOT EXISTS idx_works_prompt_sort
 
 CREATE INDEX IF NOT EXISTS idx_works_sort_order
   ON works (sort_order);
+
+-- ============================================================================
+-- IMAGO Workbench: Async Generation Jobs & Prompt Optimization Revisions
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS generation_jobs (
+  id TEXT PRIMARY KEY,
+  media_type TEXT NOT NULL CHECK (media_type IN ('image', 'video')),
+  provider TEXT NOT NULL DEFAULT 'sandbox',
+  model TEXT NOT NULL,
+  prompt_raw TEXT NOT NULL,
+  prompt_optimized TEXT,
+  params_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+  status TEXT NOT NULL CHECK (status IN ('queued', 'running', 'succeeded', 'failed')),
+  progress INTEGER NOT NULL DEFAULT 0 CHECK (progress >= 0 AND progress <= 100),
+  external_task_id TEXT,
+  output_assets_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  error_message TEXT,
+  parent_job_id TEXT REFERENCES generation_jobs(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  completed_at TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS prompt_revisions (
+  id TEXT PRIMARY KEY,
+  media_type TEXT NOT NULL CHECK (media_type IN ('image', 'video')),
+  style_preset TEXT NOT NULL DEFAULT 'editorial',
+  provider TEXT NOT NULL DEFAULT 'sandbox',
+  model TEXT NOT NULL,
+  prompt_raw TEXT NOT NULL,
+  prompt_zh TEXT NOT NULL,
+  prompt_en TEXT NOT NULL,
+  rationale TEXT,
+  source_work_slug TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_generation_jobs_created_at
+  ON generation_jobs (created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_generation_jobs_status
+  ON generation_jobs (status, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_generation_jobs_media_type
+  ON generation_jobs (media_type, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_prompt_revisions_created_at
+  ON prompt_revisions (created_at DESC);
 
 -- ============================================================================
 -- Optional Neon Auth / Data API Row-Level Security (RLS) Template
