@@ -71,14 +71,10 @@ export function WorkCard({ work, index, onOpen }: WorkCardProps) {
       onDragStart={(e) => e.preventDefault()}
       className={cn('group relative', !isAboveFold && 'card-deferred')}
     >
-      <a
-        href={`/works/${encodeURIComponent(work.slug)}`}
+      <button
+        type="button"
         aria-label={work.displayTitle}
-        onClick={(e) => {
-          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
-            return;
-          }
-          e.preventDefault();
+        onClick={() => {
           const rect = frameRef.current?.getBoundingClientRect();
           onOpen(
             work,
@@ -92,7 +88,7 @@ export function WorkCard({ work, index, onOpen }: WorkCardProps) {
               : null
           );
         }}
-        className="block focus-visible:outline-none"
+        className="block w-full cursor-pointer text-left focus-visible:outline-none"
       >
         <div
           ref={frameRef}
@@ -184,7 +180,7 @@ export function WorkCard({ work, index, onOpen }: WorkCardProps) {
             </div>
           )}
         </div>
-      </a>
+      </button>
     </motion.article>
   );
 }

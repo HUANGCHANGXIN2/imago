@@ -94,14 +94,13 @@ export function GalleryShell({
   const [visibleCount, setVisibleCount] = useState(INITIAL_BATCH_SIZE);
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
-  // Sync URL hash (#video vs #photo/empty) and browser history state
+  // Sync URL hash (#video vs #photo/empty) and ?work=<slug> query param without leaving /works route
   useEffect(() => {
     const sync = () => {
       setActiveTab(parseHashMediaTab(window.location.hash));
-      const match = window.location.pathname
-        .replace(/\/+$/, '')
-        .match(/^\/works\/([^/]+)$/);
-      setActiveWorkSlug(match ? decodeURIComponent(match[1]) : null);
+      const params = new URLSearchParams(window.location.search);
+      const slugFromQuery = params.get('work')?.trim() || null;
+      setActiveWorkSlug(slugFromQuery);
     };
     sync();
     window.addEventListener('hashchange', sync);
@@ -135,11 +134,8 @@ export function GalleryShell({
       setOriginRect(rect ?? measureCardRect(work.slug));
       setActiveWorkSlug(work.slug);
       const currentHash = window.location.hash;
-      window.history.pushState(
-        { workSlug: work.slug },
-        '',
-        `/works/${encodeURIComponent(work.slug)}${currentHash}`
-      );
+      const nextUrl = `/works?work=${encodeURIComponent(work.slug)}${currentHash}`;
+      window.history.pushState({ workSlug: work.slug }, '', nextUrl);
     },
     []
   );
@@ -152,8 +148,12 @@ export function GalleryShell({
     }
     setActiveWorkSlug(null);
     const currentHash = window.location.hash;
-    if (window.location.pathname !== '/works') {
-      window.history.pushState({}, '', `/works${currentHash}`);
+    const nextUrl = `/works${currentHash}`;
+    if (
+      `${window.location.pathname}${window.location.search}${window.location.hash}` !==
+      nextUrl
+    ) {
+      window.history.replaceState({}, '', nextUrl);
     }
   }, [activeWorkSlug]);
 
@@ -264,7 +264,7 @@ export function GalleryShell({
       window.history.replaceState(
         { workSlug: next.slug },
         '',
-        `/works/${encodeURIComponent(next.slug)}${currentHash}`
+        `/works?work=${encodeURIComponent(next.slug)}${currentHash}`
       );
     },
     [activeIndexInDisplayed, displayedWorks]
