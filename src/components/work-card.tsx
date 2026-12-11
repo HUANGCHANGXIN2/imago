@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 react、motion/react、lucide-react、src/lib/utils.ts 与 src/types/portfolio.ts
- * [OUTPUT]: 导出 WorkCard 3:4 极简黑白画廊卡片组件（小红书式微缩 LQIP 高斯模糊预加载渐显、卡片原点 FLIP 回传 DOMRect；仅视频卡片保留圆形播放标记）
+ * [OUTPUT]: 导出 WorkCard 瀑布流自适应比例画廊卡片组件（保留自然纵横比、小红书式微缩 LQIP 高斯模糊预加载渐显、卡片原点 FLIP 回传 DOMRect；仅视频卡片保留圆形播放标记）与 getClampedAspectRatio 工具
  * [POS]: src/components 的画廊网格单元格，标记 data-work-slug 便于灯箱关闭时精准回弹定位
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -19,6 +19,19 @@ export interface CardOriginRect {
   height: number;
 }
 
+const MIN_CARD_ASPECT = 0.52;
+const MAX_CARD_ASPECT = 1.85;
+
+export function getClampedAspectRatio(
+  width?: number | null,
+  height?: number | null
+): number {
+  const w = width && width > 0 ? width : 900;
+  const h = height && height > 0 ? height : 1200;
+  const ratio = w / h;
+  return Math.max(MIN_CARD_ASPECT, Math.min(MAX_CARD_ASPECT, ratio));
+}
+
 interface WorkCardProps {
   work: WorkListItem;
   index: number;
@@ -33,6 +46,7 @@ export function WorkCard({ work, index, onOpen }: WorkCardProps) {
   const isLcp = index < 2;
   const isAboveFold = index < 12;
   const delay = Math.min((index % 12) * 0.018, 0.16);
+  const aspectRatio = getClampedAspectRatio(work.coverWidth, work.coverHeight);
 
   useEffect(() => {
     const img = imgRef.current;
@@ -82,7 +96,8 @@ export function WorkCard({ work, index, onOpen }: WorkCardProps) {
       >
         <div
           ref={frameRef}
-          className="relative aspect-[3/4] w-full overflow-hidden rounded-lg border border-border bg-muted/70 transition-colors duration-200 group-hover:border-border-strong group-focus-visible:ring-2 group-focus-visible:ring-ring"
+          style={{ aspectRatio: String(aspectRatio) }}
+          className="relative w-full overflow-hidden rounded-lg border border-border bg-muted/70 transition-colors duration-200 group-hover:border-border-strong group-focus-visible:ring-2 group-focus-visible:ring-ring"
         >
           {/* Layer 0: Instant Gaussian-blurred LQIP ambient placeholder (Xiaohongshu style) */}
           {work.coverBlurDataUrl ? (

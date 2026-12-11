@@ -217,11 +217,11 @@ export function WorkMediaStage({
           : undefined
       }
     >
-      {/* Top-right floating slide counter (Xiaohongshu style: reveals on hover / touch) */}
+      {/* Top-right floating slide counter (compact, reveals on hover / touch) */}
       {!work.isVideo && totalSlides > 1 && (
         <div
           aria-live="polite"
-          className="pointer-events-none absolute right-3.5 top-3.5 z-20 rounded-full border border-white/15 bg-black/35 px-2.5 py-1 font-mono text-[11px] tabular-nums tracking-wider text-white opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover/stage:opacity-100 [@media(hover:none)]:opacity-100"
+          className="pointer-events-none absolute right-2.5 top-2.5 z-20 rounded-full border border-white/15 bg-black/35 px-2 py-0.5 font-mono text-[10px] leading-tight tabular-nums tracking-wide text-white opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover/stage:opacity-100 [@media(hover:none)]:opacity-100"
         >
           {padTwo(slideIndex + 1)} / {padTwo(totalSlides)}
         </div>
@@ -313,24 +313,24 @@ export function WorkMediaStage({
           </>
         )}
 
-        {/* Xiaohongshu-style circular prev/next arrows: hidden by default, reveal on image hover */}
+        {/* Compact circular prev/next arrows: hidden by default, reveal on image hover */}
         {!work.isVideo && totalSlides > 1 && (
           <>
             <button
               type="button"
               aria-label={locale.prevSlide}
               onClick={onPrev}
-              className="pointer-events-none absolute left-3.5 top-1/2 z-20 inline-flex size-9 -translate-y-1/2 scale-90 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/30 text-white opacity-0 shadow-sm backdrop-blur-md transition-all duration-200 ease-out hover:scale-105 hover:bg-black/55 active:scale-95 focus-visible:pointer-events-auto focus-visible:scale-100 focus-visible:opacity-100 group-hover/stage:pointer-events-auto group-hover/stage:scale-100 group-hover/stage:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:scale-100 [@media(hover:none)]:opacity-85"
+              className="pointer-events-none absolute left-2.5 top-1/2 z-20 inline-flex size-7 -translate-y-1/2 scale-90 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/30 text-white opacity-0 shadow-sm backdrop-blur-md transition-all duration-200 ease-out hover:scale-105 hover:bg-black/55 active:scale-95 focus-visible:pointer-events-auto focus-visible:scale-100 focus-visible:opacity-100 group-hover/stage:pointer-events-auto group-hover/stage:scale-100 group-hover/stage:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:scale-100 [@media(hover:none)]:opacity-85"
             >
-              <ChevronLeft className="h-4.5 w-4.5 -translate-x-[0.5px]" aria-hidden="true" />
+              <ChevronLeft className="size-3.5 -translate-x-[0.5px]" aria-hidden="true" />
             </button>
             <button
               type="button"
               aria-label={locale.nextSlide}
               onClick={onNext}
-              className="pointer-events-none absolute right-3.5 top-1/2 z-20 inline-flex size-9 -translate-y-1/2 scale-90 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/30 text-white opacity-0 shadow-sm backdrop-blur-md transition-all duration-200 ease-out hover:scale-105 hover:bg-black/55 active:scale-95 focus-visible:pointer-events-auto focus-visible:scale-100 focus-visible:opacity-100 group-hover/stage:pointer-events-auto group-hover/stage:scale-100 group-hover/stage:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:scale-100 [@media(hover:none)]:opacity-85"
+              className="pointer-events-none absolute right-2.5 top-1/2 z-20 inline-flex size-7 -translate-y-1/2 scale-90 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/30 text-white opacity-0 shadow-sm backdrop-blur-md transition-all duration-200 ease-out hover:scale-105 hover:bg-black/55 active:scale-95 focus-visible:pointer-events-auto focus-visible:scale-100 focus-visible:opacity-100 group-hover/stage:pointer-events-auto group-hover/stage:scale-100 group-hover/stage:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:scale-100 [@media(hover:none)]:opacity-85"
             >
-              <ChevronRight className="h-4.5 w-4.5 translate-x-[0.5px]" aria-hidden="true" />
+              <ChevronRight className="size-3.5 translate-x-[0.5px]" aria-hidden="true" />
             </button>
           </>
         )}

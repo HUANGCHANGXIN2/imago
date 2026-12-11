@@ -14,8 +14,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const WORKS_PATH = path.join(ROOT_DIR, 'data', 'works.json');
 const OUTPUT_PATH = path.join(ROOT_DIR, 'data', 'lqip-manifest.json');
 
-const LQIP_WIDTH = 20;
-const LQIP_HEIGHT = 27;
+const LQIP_MAX_WIDTH = 24;
 const LQIP_QUALITY = 35;
 
 async function main() {
@@ -44,7 +43,7 @@ async function main() {
     }
 
     const buf = await sharp(absPath)
-      .resize(LQIP_WIDTH, LQIP_HEIGHT, { fit: 'cover', position: 'centre' })
+      .resize({ width: LQIP_MAX_WIDTH, withoutEnlargement: true })
       .webp({ quality: LQIP_QUALITY })
       .toBuffer();
 
@@ -58,9 +57,8 @@ async function main() {
     OUTPUT_PATH,
     JSON.stringify(
       {
-        version: 1,
-        width: LQIP_WIDTH,
-        height: LQIP_HEIGHT,
+        version: 2,
+        maxWidth: LQIP_MAX_WIDTH,
         count: generated,
         items: manifest,
       },

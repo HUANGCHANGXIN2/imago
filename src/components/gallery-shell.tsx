@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 react、motion/react、lucide-react、src/lib/i18n.ts、src/components/* 与 src/types/portfolio.ts
- * [OUTPUT]: 导出 GalleryShell 主画廊工作室视图（命令搜索顶栏、极简编辑部 Masthead、图片/视频 2 项切换、3/4/5 列密度与排序、卡片原点 FLIP 灯箱）
+ * [OUTPUT]: 导出 GalleryShell 主画廊工作室视图（命令搜索顶栏、极简编辑部 Masthead、图片/视频 2 项切换、最短列均衡瀑布流、3/4/5 列密度与排序、卡片原点 FLIP 灯箱）
  * [POS]: src/components 的 /works 主路由交互控制器，承接 SSR 首屏作品数据并提供零刷新切换体验
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -16,7 +16,11 @@ import {
   formatMediaHash,
   type MediaTab,
 } from '@/components/filter-toolbar';
-import { WorkCard, type CardOriginRect } from '@/components/work-card';
+import {
+  WorkCard,
+  getClampedAspectRatio,
+  type CardOriginRect,
+} from '@/components/work-card';
 import { WorkLightbox } from '@/components/work-lightbox';
 import { SiteFooter } from '@/components/site-footer';
 import { Button } from '@/components/ui/button';
@@ -53,11 +57,30 @@ function measureCardRect(slug: string): CardOriginRect | null {
 const INITIAL_BATCH_SIZE = 32;
 const BATCH_INCREMENT = 32;
 
-const DENSITY_GRID_CLASS: Record<GridDensity, string> = {
-  3: 'grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-3',
-  4: 'grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4',
-  5: 'grid-cols-2 gap-3 sm:gap-3.5 md:grid-cols-3 lg:grid-cols-5',
+const DENSITY_GAP_CLASS: Record<GridDensity, string> = {
+  3: 'gap-3 sm:gap-5',
+  4: 'gap-3 sm:gap-4',
+  5: 'gap-3 sm:gap-3.5',
 };
+
+function useResponsiveColumnCount(desktopDensity: GridDensity): number {
+  const [cols, setCols] = useState<number>(desktopDensity);
+
+  useEffect(() => {
+    const compute = () => {
+      const w = window.innerWidth;
+      if (w < 768) return 2;
+      if (w < 1024) return 3;
+      return desktopDensity;
+    };
+    const update = () => setCols(compute());
+    update();
+    window.addEventListener('resize', update, { passive: true });
+    return () => window.removeEventListener('resize', update);
+  }, [desktopDensity]);
+
+  return cols;
+}
 
 export function GalleryShell({
   initialWorks,
@@ -212,6 +235,29 @@ export function GalleryShell({
     [displayedWorks, visibleCount]
   );
 
+  const columnCount = useResponsiveColumnCount(density);
+
+  // Shortest-column balanced masonry distribution (left-to-right reading order, zero scroll reshuffle)
+  const masonryColumns = useMemo(() => {
+    const cols: Array<Array<{ work: WorkListItem; index: number }>> =
+      Array.from({ length: columnCount }, () => []);
+    const heights = new Array<number>(columnCount).fill(0);
+
+    visibleWorks.forEach((work, index) => {
+      let shortestIdx = 0;
+      for (let i = 1; i < columnCount; i++) {
+        if (heights[i] < heights[shortestIdx]) {
+          shortestIdx = i;
+        }
+      }
+      cols[shortestIdx].push({ work, index });
+      const aspect = getClampedAspectRatio(work.coverWidth, work.coverHeight);
+      heights[shortestIdx] += 1 / aspect + 0.06;
+    });
+
+    return cols;
+  }, [visibleWorks, columnCount]);
+
   const activeWork = useMemo<WorkListItem | null>(() => {
     if (!activeWorkSlug) return null;
     return (
@@ -325,27 +371,35 @@ export function GalleryShell({
         onSelectSort={setSortMode}
       />
 
-      {/* Main Gallery Grid */}
+      {/* Main Masonry Waterfall Gallery */}
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-20 pt-6 sm:px-8 sm:pt-7">
         {displayedWorks.length > 0 ? (
           <>
             <section
-              key={activeTab}
+              key={`${activeTab}-${columnCount}`}
               aria-label={
                 activeTab === 'video' ? locale.tabVideos : locale.tabPhotos
               }
-              className={cn('grid transition-all', DENSITY_GRID_CLASS[density])}
+              className={cn('flex items-start', DENSITY_GAP_CLASS[density])}
             >
-              <AnimatePresence mode="popLayout" initial={false}>
-                {visibleWorks.map((work, idx) => (
-                  <WorkCard
-                    key={work.slug}
-                    work={work}
-                    index={idx}
-                    onOpen={handleOpenWork}
-                  />
-                ))}
-              </AnimatePresence>
+              {masonryColumns.map((colItems, colIdx) => (
+                <div
+                  key={`col-${colIdx}`}
+                  className={cn(
+                    'flex min-w-0 flex-1 flex-col',
+                    DENSITY_GAP_CLASS[density]
+                  )}
+                >
+                  {colItems.map(({ work, index }) => (
+                    <WorkCard
+                      key={work.slug}
+                      work={work}
+                      index={index}
+                      onOpen={handleOpenWork}
+                    />
+                  ))}
+                </div>
+              ))}
             </section>
             {hasMoreToRender && (
               <div
