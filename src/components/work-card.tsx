@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 react、motion/react、lucide-react 与 src/types/portfolio.ts
- * [OUTPUT]: 导出 WorkCard 3:4 极简黑白画廊卡片组件（点击回传 DOMRect 支持卡片原点 FLIP 展开动效；右上角仅保留提示词标记与视频圆形播放标记）
+ * [OUTPUT]: 导出 WorkCard 3:4 极简黑白画廊卡片组件（点击回传 DOMRect 支持卡片原点 FLIP 展开动效；仅视频卡片右上角保留圆形播放标记）
  * [POS]: src/components 的画廊网格单元格，标记 data-work-slug 便于灯箱关闭时精准回弹定位
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -8,7 +8,7 @@
 
 import { useRef } from 'react';
 import { motion } from 'motion/react';
-import { Play, Sparkles } from 'lucide-react';
+import { Play } from 'lucide-react';
 import type { WorkListItem } from '@/types/portfolio';
 
 export interface CardOriginRect {
@@ -108,25 +108,18 @@ export function WorkCard({ work, index, onOpen }: WorkCardProps) {
             </div>
           </div>
 
-          {/* Top-right overlays: prompt marker + circular video play indicator */}
-          {(work.hasPrompt || work.isVideo) && (
+          {/* Top-right overlay: circular video play indicator */}
+          {work.isVideo && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute right-2 top-2 flex items-center gap-1.5"
+              className="pointer-events-none absolute right-2 top-2 flex items-center"
             >
-              {work.hasPrompt && (
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-white/20 bg-zinc-950/70 text-zinc-100 backdrop-blur-md">
-                  <Sparkles className="h-2.5 w-2.5" />
-                </span>
-              )}
-              {work.isVideo && (
-                <span
-                  data-video-badge
-                  className="flex size-7 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white shadow-sm backdrop-blur-sm transition-transform duration-200 group-hover:scale-110"
-                >
-                  <Play className="size-3 translate-x-[0.5px] fill-white text-white" />
-                </span>
-              )}
+              <span
+                data-video-badge
+                className="flex size-7 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white shadow-sm backdrop-blur-sm transition-transform duration-200 group-hover:scale-110"
+              >
+                <Play className="size-3 translate-x-[0.5px] fill-white text-white" />
+              </span>
             </div>
           )}
         </div>

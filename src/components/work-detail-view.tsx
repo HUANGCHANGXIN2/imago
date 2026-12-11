@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 react、next/link、motion/react、lucide-react、src/components/* 与 src/types/portfolio.ts
- * [OUTPUT]: 导出 WorkDetailView 分屏编辑部作品详情页组件（63% 暗幕轮播与胶片缩略条 + 37% 元数据/按需提示词/工具栏）
+ * [OUTPUT]: 导出 WorkDetailView 分屏编辑部作品详情页组件（63% 主题自适应画布轮播/视频播放器 + 37% 元数据/按需双语提示词/工具栏）
  * [POS]: src/components 的 /works/[slug] 独立路由视图层，与主画廊 FLIP 分屏灯箱视觉同构
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -15,7 +15,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  FolderOpen,
   Link2,
 } from 'lucide-react';
 import { useAppContext } from '@/components/providers';
@@ -98,6 +97,15 @@ export function WorkDetailView({ work }: WorkDetailViewProps) {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
       if (!work.isVideo && totalSlides > 1) {
         if (e.key === 'ArrowLeft') {
           e.preventDefault();
@@ -183,12 +191,12 @@ export function WorkDetailView({ work }: WorkDetailViewProps) {
           }}
           className="grid grid-cols-1 overflow-hidden rounded-2xl border border-border bg-background lg:grid-cols-[minmax(0,63%)_minmax(0,37%)]"
         >
-          {/* Left Media Stage */}
-          <div className="relative flex min-w-0 flex-col bg-zinc-950 text-zinc-50">
+          {/* Left Media Stage (theme-adaptive: gallery light matte / dark obsidian) */}
+          <div className="relative flex min-w-0 flex-col bg-muted/60 text-foreground dark:bg-zinc-950 dark:text-zinc-50">
             {!work.isVideo && totalSlides > 0 && (
               <div
                 aria-live="polite"
-                className="pointer-events-none absolute right-3.5 top-3.5 z-20 rounded-full border border-white/15 bg-zinc-950/70 px-2.5 py-1 font-mono text-[11px] tabular-nums tracking-wider text-zinc-100 backdrop-blur-md"
+                className="pointer-events-none absolute right-3.5 top-3.5 z-20 rounded-full border border-border/80 bg-background/80 px-2.5 py-1 font-mono text-[11px] tabular-nums tracking-wider text-foreground backdrop-blur-md dark:border-white/15 dark:bg-zinc-950/70 dark:text-zinc-100"
               >
                 {padTwo(slideIndex + 1)} / {padTwo(totalSlides)}
               </div>
@@ -256,7 +264,7 @@ export function WorkDetailView({ work }: WorkDetailViewProps) {
                     onClick={goPrev}
                     className="group/nav absolute inset-y-0 left-0 flex w-1/3 cursor-pointer items-center justify-start px-3 focus-visible:outline-none"
                   >
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-zinc-950/65 text-zinc-100 backdrop-blur-md transition-all group-hover/nav:scale-105 group-hover/nav:border-white/55">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/80 bg-background/80 text-foreground backdrop-blur-md transition-all group-hover/nav:scale-105 group-hover/nav:border-foreground/50 dark:border-white/15 dark:bg-zinc-950/65 dark:text-zinc-100 dark:group-hover/nav:border-white/55">
                       <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                     </span>
                   </button>
@@ -266,7 +274,7 @@ export function WorkDetailView({ work }: WorkDetailViewProps) {
                     onClick={goNext}
                     className="group/nav absolute inset-y-0 right-0 flex w-1/3 cursor-pointer items-center justify-end px-3 focus-visible:outline-none"
                   >
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-zinc-950/65 text-zinc-100 backdrop-blur-md transition-all group-hover/nav:scale-105 group-hover/nav:border-white/55">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/80 bg-background/80 text-foreground backdrop-blur-md transition-all group-hover/nav:scale-105 group-hover/nav:border-foreground/50 dark:border-white/15 dark:bg-zinc-950/65 dark:text-zinc-100 dark:group-hover/nav:border-white/55">
                       <ChevronRight className="h-4 w-4" aria-hidden="true" />
                     </span>
                   </button>
@@ -275,7 +283,7 @@ export function WorkDetailView({ work }: WorkDetailViewProps) {
             </div>
 
             {!work.isVideo && totalSlides > 1 && (
-              <div className="border-t border-zinc-800/80 bg-zinc-950/95 px-4 py-2.5">
+              <div className="border-t border-border bg-surface/95 px-4 py-2.5 dark:border-zinc-800/80 dark:bg-zinc-950/95">
                 <div
                   className="no-scrollbar mx-auto flex max-w-full items-center justify-center gap-1.5 overflow-x-auto py-0.5"
                   role="list"
@@ -294,7 +302,7 @@ export function WorkDetailView({ work }: WorkDetailViewProps) {
                           setSlideIndex(idx);
                         }}
                         className={cn(
-                          'relative h-12 w-9 shrink-0 cursor-pointer overflow-hidden rounded-sm bg-zinc-900 transition-opacity',
+                          'relative h-12 w-9 shrink-0 cursor-pointer overflow-hidden rounded-sm bg-muted transition-opacity dark:bg-zinc-900',
                           isCurrent ? 'opacity-100' : 'opacity-45 hover:opacity-85'
                         )}
                       >
@@ -314,7 +322,7 @@ export function WorkDetailView({ work }: WorkDetailViewProps) {
                               stiffness: 520,
                               damping: 34,
                             }}
-                            className="pointer-events-none absolute inset-0 rounded-sm ring-2 ring-inset ring-white"
+                            className="pointer-events-none absolute inset-0 rounded-sm ring-2 ring-inset ring-foreground dark:ring-white"
                             aria-hidden="true"
                           />
                         )}
@@ -367,6 +375,7 @@ export function WorkDetailView({ work }: WorkDetailViewProps) {
             <PromptPanel
               slug={work.slug}
               hasPrompt={work.hasPrompt}
+              promptSource={work.promptSource}
               onPromptReady={handlePromptReady}
               copiedSignal={copiedSignal}
             />
@@ -405,24 +414,6 @@ export function WorkDetailView({ work }: WorkDetailViewProps) {
                   </Button>
                 )}
               </div>
-
-              {work.driveFolderUrl && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  asChild
-                  className="w-full justify-between"
-                >
-                  <a
-                    href={work.driveFolderUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <span>{locale.driveArchive}</span>
-                    <FolderOpen className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
-                  </a>
-                </Button>
-              )}
             </div>
           </aside>
         </article>

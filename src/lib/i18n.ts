@@ -41,9 +41,6 @@ export interface FrameLocale {
   clearSearch: string;
   tabPhotos: string;
   tabVideos: string;
-  kpiPhotos: string;
-  kpiVideos: string;
-  kpiPrompts: string;
   sortLabel: string;
   sortLatest: string;
   sortArchive: string;
@@ -56,6 +53,11 @@ export interface FrameLocale {
   themeToDark: string;
   langLabel: string;
   promptHeading: string;
+  promptLangLabel: string;
+  promptLangZh: string;
+  promptLangEn: string;
+  promptSourceOriginal: string;
+  promptSourceInferred: string;
   promptChars: string;
   copyPrompt: string;
   copiedPrompt: string;
@@ -63,7 +65,6 @@ export interface FrameLocale {
   copyLink: string;
   linkCopied: string;
   openOriginal: string;
-  driveArchive: string;
   backToGallery: string;
   prevWork: string;
   nextWork: string;
@@ -88,13 +89,10 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     clearSearch: '清除搜索',
     tabPhotos: '图片',
     tabVideos: '视频',
-    kpiPhotos: '图片作品',
-    kpiVideos: '视频作品',
-    kpiPrompts: '含提示词',
     sortLabel: '排序',
     sortLatest: '最新优先',
     sortArchive: '编号顺序',
-    sortPromptFirst: '含提示词优先',
+    sortPromptFirst: '原始提示词优先',
     densityLabel: '列数',
     density3: '3 列宽松',
     density4: '4 列标准',
@@ -103,6 +101,11 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     themeToDark: '切换至深色模式',
     langLabel: '语言',
     promptHeading: 'PROMPT',
+    promptLangLabel: '提示词语言',
+    promptLangZh: '中文',
+    promptLangEn: 'EN',
+    promptSourceOriginal: '原始提示词',
+    promptSourceInferred: 'AI 反推',
     promptChars: '字符',
     copyPrompt: '复制提示词',
     copiedPrompt: '已复制提示词',
@@ -110,15 +113,14 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     copyLink: '复制链接',
     linkCopied: '已复制作品链接',
     openOriginal: '查看原图',
-    driveArchive: '云端原档',
     backToGallery: '返回画廊',
     prevWork: '上一组',
     nextWork: '下一组',
     prevSlide: '上一张',
     nextSlide: '下一张',
     close: '关闭',
-    emptyState: '当前搜索条件下暂无匹配作品。',
-    resetSearch: '清除搜索',
+    emptyState: '当前筛选条件下暂无匹配作品。',
+    resetSearch: '重置筛选',
     backToTop: '返回顶部',
     footerNote: '© 2026 FRAME · 光影与提示词档案',
     tags: {
@@ -142,13 +144,10 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     clearSearch: 'Clear search',
     tabPhotos: 'Photos',
     tabVideos: 'Videos',
-    kpiPhotos: 'Photos',
-    kpiVideos: 'Videos',
-    kpiPrompts: 'Prompts',
     sortLabel: 'Sort',
     sortLatest: 'Latest First',
     sortArchive: 'Archive Order',
-    sortPromptFirst: 'Prompts First',
+    sortPromptFirst: 'Original Prompts First',
     densityLabel: 'Grid',
     density3: '3 Cols Comfortable',
     density4: '4 Cols Standard',
@@ -157,6 +156,11 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     themeToDark: 'Switch to dark mode',
     langLabel: 'Language',
     promptHeading: 'PROMPT',
+    promptLangLabel: 'Prompt language',
+    promptLangZh: '中文',
+    promptLangEn: 'EN',
+    promptSourceOriginal: 'Original',
+    promptSourceInferred: 'AI Inferred',
     promptChars: 'chars',
     copyPrompt: 'Copy Prompt',
     copiedPrompt: 'Prompt copied',
@@ -164,15 +168,14 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     copyLink: 'Copy Link',
     linkCopied: 'Deep link copied',
     openOriginal: 'Open Original',
-    driveArchive: 'Drive Archive',
     backToGallery: 'Back to Gallery',
     prevWork: 'Prev Set',
     nextWork: 'Next Set',
     prevSlide: 'Previous slide',
     nextSlide: 'Next slide',
     close: 'Close',
-    emptyState: 'No matching works for the current search.',
-    resetSearch: 'Clear search',
+    emptyState: 'No matching works for the current filters.',
+    resetSearch: 'Reset filters',
     backToTop: 'Back to top',
     footerNote: '© 2026 FRAME · Visual & Prompt Archive',
     tags: {
@@ -196,13 +199,10 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     clearSearch: '検索をクリア',
     tabPhotos: '写真',
     tabVideos: '動画',
-    kpiPhotos: '写真',
-    kpiVideos: '動画',
-    kpiPrompts: 'プロンプト付',
     sortLabel: '並び替え',
     sortLatest: '新着順',
     sortArchive: '番号順',
-    sortPromptFirst: 'プロンプト優先',
+    sortPromptFirst: 'オリジナル優先',
     densityLabel: '列数',
     density3: '3列 ゆったり',
     density4: '4列 標準',
@@ -211,6 +211,11 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     themeToDark: 'ダークモードへ切替',
     langLabel: '言語',
     promptHeading: 'PROMPT',
+    promptLangLabel: 'プロンプト言語',
+    promptLangZh: '中文',
+    promptLangEn: 'EN',
+    promptSourceOriginal: 'オリジナル',
+    promptSourceInferred: 'AI 逆推',
     promptChars: '文字',
     copyPrompt: 'プロンプトをコピー',
     copiedPrompt: 'コピーしました',
@@ -218,15 +223,14 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     copyLink: 'リンクをコピー',
     linkCopied: '作品リンクをコピーしました',
     openOriginal: '原寸を開く',
-    driveArchive: 'Drive アーカイブ',
     backToGallery: 'ギャラリーへ戻る',
     prevWork: '前の作品',
     nextWork: '次の作品',
     prevSlide: '前の画像',
     nextSlide: '次の画像',
     close: '閉じる',
-    emptyState: '検索条件に一致する作品が見つかりませんでした。',
-    resetSearch: '検索をクリア',
+    emptyState: '現在の絞り込み条件に一致する作品が見つかりませんでした。',
+    resetSearch: 'フィルターをリセット',
     backToTop: 'トップへ戻る',
     footerNote: '© 2026 FRAME · Visual & Prompt Archive',
     tags: {
@@ -250,13 +254,10 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     clearSearch: '검색 지우기',
     tabPhotos: '사진',
     tabVideos: '비디오',
-    kpiPhotos: '사진',
-    kpiVideos: '비디오',
-    kpiPrompts: '프롬프트 포함',
     sortLabel: '정렬',
     sortLatest: '최신순',
     sortArchive: '번호순',
-    sortPromptFirst: '프롬프트 우선',
+    sortPromptFirst: '원본 프롬프트 우선',
     densityLabel: '열',
     density3: '3열 여유',
     density4: '4열 표준',
@@ -265,6 +266,11 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     themeToDark: '다크 모드로 전환',
     langLabel: '언어',
     promptHeading: 'PROMPT',
+    promptLangLabel: '프롬프트 언어',
+    promptLangZh: '中文',
+    promptLangEn: 'EN',
+    promptSourceOriginal: '원본 프롬프트',
+    promptSourceInferred: 'AI 역추출',
     promptChars: '자',
     copyPrompt: '프롬프트 복사',
     copiedPrompt: '프롬프트를 복사했어요',
@@ -272,15 +278,14 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     copyLink: '링크 복사',
     linkCopied: '작품 링크를 복사했어요',
     openOriginal: '원본 열기',
-    driveArchive: 'Drive 아카이브',
     backToGallery: '갤러리로 돌아가기',
     prevWork: '이전 작품',
     nextWork: '다음 작품',
     prevSlide: '이전 사진',
     nextSlide: '다음 사진',
     close: '닫기',
-    emptyState: '검색 조건에 맞는 작품이 없습니다.',
-    resetSearch: '검색 지우기',
+    emptyState: '현재 필터 조건에 맞는 작품이 없습니다.',
+    resetSearch: '필터 초기화',
     backToTop: '맨 위로',
     footerNote: '© 2026 FRAME · Visual & Prompt Archive',
     tags: {

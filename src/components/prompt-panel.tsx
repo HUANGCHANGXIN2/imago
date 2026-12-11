@@ -1,24 +1,31 @@
 /**
- * [INPUT]: 依赖 react、motion/react、lucide-react、src/components/ui/*、src/components/providers.tsx 与 /api/works/[slug]/prompt
- * [OUTPUT]: 导出 PromptPanel 结构化提示词面板（按需 API 拉取、骨架屏流光、字符数统计与弹簧 Copy->Check 动效）
- * [POS]: src/components 的独立提示词展示单元，复用于分屏灯箱与 /works/[slug] 详情页
+ * [INPUT]: 依赖 react、motion/react、lucide-react、src/components/ui/*、src/components/providers.tsx、src/lib/utils.ts、src/types/portfolio.ts 与 /api/works/[slug]/prompt
+ * [OUTPUT]: 导出 PromptPanel 双语结构化提示词面板（默认中文的 中文/EN 分段切换、原始/AI反推来源徽章、按需 API 拉取、骨架屏流光、字符数统计与弹簧 Copy->Check 动效）
+ * [POS]: src/components 的独立提示词展示单元，复用于图片与视频作品的分屏灯箱与 /works/[slug] 详情页
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Copy, Sparkles } from 'lucide-react';
 import { useAppContext } from '@/components/providers';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { WorkPromptResponse } from '@/types/portfolio';
+import { cn } from '@/lib/utils';
+import type {
+  PromptLang,
+  PromptSource,
+  WorkPromptResponse,
+} from '@/types/portfolio';
 
 const promptCache = new Map<string, WorkPromptResponse>();
 
 interface PromptPanelProps {
   slug: string;
   hasPrompt: boolean;
+  promptSource?: PromptSource | null;
   onPromptReady?: (promptText: string | null) => void;
   copiedSignal?: number;
 }
@@ -26,10 +33,14 @@ interface PromptPanelProps {
 export function PromptPanel({
   slug,
   hasPrompt,
+  promptSource = null,
   onPromptReady,
   copiedSignal = 0,
 }: PromptPanelProps) {
   const { locale, copyText } = useAppContext();
+  const instanceId = useId();
+  const copiedTimerRef = useRef<number | null>(null);
+  const [promptLang, setPromptLang] = useState<PromptLang>('zh');
   const [data, setData] = useState<WorkPromptResponse | null>(
     () => promptCache.get(slug) ?? null
   );
@@ -39,14 +50,37 @@ export function PromptPanel({
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
+  const scheduleCopiedReset = useCallback(() => {
+    if (copiedTimerRef.current !== null) {
+      window.clearTimeout(copiedTimerRef.current);
+    }
+    setCopied(true);
+    copiedTimerRef.current = window.setTimeout(() => {
+      setCopied(false);
+      copiedTimerRef.current = null;
+    }, 1800);
+  }, []);
+
   useEffect(() => {
+    return () => {
+      if (copiedTimerRef.current !== null) {
+        window.clearTimeout(copiedTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (copiedTimerRef.current !== null) {
+      window.clearTimeout(copiedTimerRef.current);
+      copiedTimerRef.current = null;
+    }
+    setPromptLang('zh');
     setCopied(false);
     setError(null);
 
     if (!hasPrompt) {
       setData(null);
       setLoading(false);
-      onPromptReady?.(null);
       return;
     }
 
@@ -54,7 +88,6 @@ export function PromptPanel({
     if (cached) {
       setData(cached);
       setLoading(false);
-      onPromptReady?.(cached.prompt);
       return;
     }
 
@@ -76,32 +109,62 @@ export function PromptPanel({
         promptCache.set(slug, payload);
         setData(payload);
         setLoading(false);
-        onPromptReady?.(payload.prompt);
       })
       .catch((err: unknown) => {
         if (controller.signal.aborted) return;
         setError(err instanceof Error ? err.message : 'Failed to load prompt');
         setLoading(false);
-        onPromptReady?.(null);
       });
 
     return () => controller.abort();
-  }, [slug, hasPrompt, onPromptReady]);
+  }, [slug, hasPrompt]);
+
+  const { zhText, enText, effectiveLang, activePromptText } = useMemo(() => {
+    const zh = data?.promptZh?.trim() || null;
+    const en = data?.promptEn?.trim() || null;
+    const legacy = data?.prompt?.trim() || null;
+
+    const resolvedLang: PromptLang =
+      promptLang === 'zh'
+        ? zh
+          ? 'zh'
+          : en
+            ? 'en'
+            : 'zh'
+        : en
+          ? 'en'
+          : zh
+            ? 'zh'
+            : 'en';
+
+    const resolvedText =
+      resolvedLang === 'zh'
+        ? (zh ?? en ?? legacy)
+        : (en ?? zh ?? legacy);
+
+    return {
+      zhText: zh,
+      enText: en,
+      effectiveLang: resolvedLang,
+      activePromptText: resolvedText,
+    };
+  }, [data, promptLang]);
+
+  useEffect(() => {
+    onPromptReady?.(hasPrompt ? activePromptText : null);
+  }, [hasPrompt, activePromptText, onPromptReady]);
 
   useEffect(() => {
     if (copiedSignal > 0) {
-      setCopied(true);
-      const timer = window.setTimeout(() => setCopied(false), 1800);
-      return () => window.clearTimeout(timer);
+      scheduleCopiedReset();
     }
-  }, [copiedSignal]);
+  }, [copiedSignal, scheduleCopiedReset]);
 
   const handleCopy = useCallback(async () => {
-    if (!data?.prompt) return;
-    await copyText(data.prompt, locale.copiedPrompt);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
-  }, [data, copyText, locale.copiedPrompt]);
+    if (!activePromptText) return;
+    await copyText(activePromptText, locale.copiedPrompt);
+    scheduleCopiedReset();
+  }, [activePromptText, copyText, locale.copiedPrompt, scheduleCopiedReset]);
 
   if (!hasPrompt) {
     return (
@@ -111,30 +174,156 @@ export function PromptPanel({
     );
   }
 
-  const charCount = data?.prompt?.length ?? 0;
+  const activeSource: PromptSource | null =
+    data?.promptSource ?? promptSource ?? null;
+  const sourceLabel =
+    activeSource === 'inferred'
+      ? locale.promptSourceInferred
+      : activeSource === 'original'
+        ? locale.promptSourceOriginal
+        : null;
+
+  const charCount = activePromptText?.length ?? 0;
+
+  const langOptions: Array<{
+    value: PromptLang;
+    label: string;
+    htmlLang: string;
+    available: boolean;
+  }> = [
+    {
+      value: 'zh',
+      label: locale.promptLangZh,
+      htmlLang: 'zh-CN',
+      available: loading ? true : Boolean(zhText || (!enText && activePromptText)),
+    },
+    {
+      value: 'en',
+      label: locale.promptLangEn,
+      htmlLang: 'en',
+      available: loading ? true : Boolean(enText),
+    },
+  ];
 
   return (
     <div className="flex min-h-0 flex-col overflow-hidden rounded-md border border-border bg-surface">
-      <div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-2">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-foreground">
+      {/* Header: PROMPT heading + monochrome source indicator + 中文/EN segmented toggle */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3.5 py-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-foreground">
             <Sparkles className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
             {locale.promptHeading}
           </span>
-          {!loading && charCount > 0 && (
-            <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
-              {charCount.toLocaleString()} {locale.promptChars}
-            </span>
+          {sourceLabel && activeSource && (
+            <Badge
+              variant="outline"
+              data-prompt-source={activeSource}
+              className={cn(
+                'pointer-events-none shrink-0 rounded-sm px-1.5 py-0 font-mono text-[10px] font-normal leading-4 tracking-normal',
+                activeSource === 'inferred'
+                  ? 'border-dashed border-border-strong bg-muted/50 text-muted-foreground'
+                  : 'border-border-strong bg-background text-foreground/85'
+              )}
+            >
+              {sourceLabel}
+            </Badge>
           )}
         </div>
+
+        <div
+          role="group"
+          aria-label={locale.promptLangLabel}
+          className="inline-flex shrink-0 items-center rounded-md border border-border bg-background/80 p-0.5"
+        >
+          {langOptions.map((opt) => {
+            const isSelected = effectiveLang === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                lang={opt.htmlLang}
+                data-prompt-lang={opt.value}
+                aria-pressed={isSelected}
+                disabled={loading || !opt.available}
+                onClick={() => setPromptLang(opt.value)}
+                className={cn(
+                  'relative inline-flex min-h-6 min-w-[30px] cursor-pointer items-center justify-center rounded-sm px-2 text-[11px] font-medium leading-none tracking-wide transition-colors select-none disabled:cursor-not-allowed disabled:opacity-40',
+                  opt.value === 'en' && 'font-mono text-[10px]',
+                  isSelected
+                    ? 'text-primary-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                {isSelected && (
+                  <motion.span
+                    layoutId={`prompt-lang-pill-${instanceId}`}
+                    transition={{
+                      type: 'spring',
+                      stiffness: 500,
+                      damping: 34,
+                    }}
+                    className="absolute inset-0 rounded-sm bg-primary"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative z-10">{opt.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Scrollable Prompt Content */}
+      <div className="min-h-[120px] max-h-[300px] overflow-y-auto p-3.5 overscroll-contain">
+        {loading ? (
+          <div className="space-y-2.5" aria-busy="true" aria-label="Loading prompt">
+            <Skeleton className="h-3 w-5/6" />
+            <Skeleton className="h-3 w-full" />
+            <Skeleton className="h-3 w-11/12" />
+            <Skeleton className="h-3 w-4/5" />
+            <Skeleton className="h-3 w-2/3" />
+          </div>
+        ) : error ? (
+          <p role="alert" className="font-mono text-xs text-muted-foreground">
+            {error}
+          </p>
+        ) : activePromptText ? (
+          <motion.pre
+            key={`${slug}-${effectiveLang}`}
+            lang={effectiveLang === 'zh' ? 'zh-CN' : 'en'}
+            initial={{ opacity: 0, y: 3 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
+            tabIndex={0}
+            className={cn(
+              'm-0 whitespace-pre-wrap break-words text-foreground/85',
+              effectiveLang === 'zh'
+                ? 'font-sans text-[12.5px] leading-[1.75]'
+                : 'font-mono text-[11.5px] leading-[1.7]'
+            )}
+          >
+            <code>{activePromptText}</code>
+          </motion.pre>
+        ) : (
+          <p className="text-xs text-muted-foreground">{locale.noPrompt}</p>
+        )}
+      </div>
+
+      {/* Footer: Character Count + Copy Active Language Button */}
+      <div className="flex items-center justify-between gap-2 border-t border-border/80 bg-background/40 px-3.5 py-1.5">
+        <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
+          {!loading && charCount > 0
+            ? `${charCount.toLocaleString()} ${locale.promptChars}`
+            : '\u00A0'}
+        </span>
 
         <Button
           type="button"
           variant="ghost"
           size="sm"
-          disabled={loading || !data?.prompt}
+          disabled={loading || !activePromptText}
           onClick={handleCopy}
-          className="h-7 gap-1.5 px-2 font-mono text-[11px]"
+          className="min-h-7 h-7 gap-1.5 px-2 font-mono text-[11px]"
         >
           <AnimatePresence mode="wait" initial={false}>
             {copied ? (
@@ -164,34 +353,6 @@ export function PromptPanel({
             )}
           </AnimatePresence>
         </Button>
-      </div>
-
-      <div className="min-h-[120px] max-h-[300px] overflow-y-auto p-3.5 overscroll-contain">
-        {loading ? (
-          <div className="space-y-2.5" aria-busy="true" aria-label="Loading prompt">
-            <Skeleton className="h-3 w-5/6" />
-            <Skeleton className="h-3 w-full" />
-            <Skeleton className="h-3 w-11/12" />
-            <Skeleton className="h-3 w-4/5" />
-            <Skeleton className="h-3 w-2/3" />
-          </div>
-        ) : error ? (
-          <p role="alert" className="font-mono text-xs text-muted-foreground">
-            {error}
-          </p>
-        ) : data?.prompt ? (
-          <motion.pre
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22, ease: 'easeOut' }}
-            tabIndex={0}
-            className="m-0 whitespace-pre-wrap break-words font-mono text-[11.5px] leading-[1.7] text-muted-foreground"
-          >
-            <code>{data.prompt}</code>
-          </motion.pre>
-        ) : (
-          <p className="text-xs text-muted-foreground">{locale.noPrompt}</p>
-        )}
       </div>
     </div>
   );

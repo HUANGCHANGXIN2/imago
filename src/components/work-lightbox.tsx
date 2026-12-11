@@ -1,7 +1,7 @@
 /**
  * [INPUT]: 依赖 react、@radix-ui/react-dialog、motion/react、lucide-react、src/components/ui/*、src/components/prompt-panel.tsx 与 src/components/providers.tsx
  * [OUTPUT]: 导出 WorkLightbox 卡片原点 FLIP 弹簧分屏灯箱（从点击卡片中心绽放并在关闭时平滑回弹归位）
- * [POS]: src/components 的主画廊详情弹窗层，支持轮播方向滑切、滚轮/触控/键盘切换、按需 Neon 提示词与上下组作品切换
+ * [POS]: src/components 的主画廊详情弹窗层，支持图片与视频轮播、滚轮/触控/键盘切换、按需双语提示词与上下组作品切换
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 'use client';
@@ -15,7 +15,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  FolderOpen,
   Link2,
   X,
 } from 'lucide-react';
@@ -214,7 +213,7 @@ export function WorkLightbox({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.22, ease: 'easeOut' }}
-                className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[3px] overscroll-contain"
+                className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[3px] overscroll-contain dark:bg-black/55"
               />
             </DialogPrimitive.Overlay>
 
@@ -254,13 +253,13 @@ export function WorkLightbox({
                   }}
                   className="pointer-events-auto grid h-[min(86dvh,820px)] w-[min(92vw,1060px)] grid-cols-1 grid-rows-[minmax(0,52dvh)_minmax(0,1fr)] overflow-hidden rounded-2xl border border-border bg-background text-foreground shadow-2xl outline-none overscroll-contain lg:grid-cols-[minmax(0,63%)_minmax(0,37%)] lg:grid-rows-1"
                 >
-                  {/* Left Media Stage (~63%, full-bleed dark canvas) */}
-                  <div className="relative flex min-h-0 min-w-0 flex-col bg-zinc-950 text-zinc-50 lg:rounded-l-2xl">
+                  {/* Left Media Stage (~63%, theme-adaptive canvas) */}
+                  <div className="relative flex min-h-0 min-w-0 flex-col bg-muted/60 text-foreground dark:bg-zinc-950 dark:text-zinc-50 lg:rounded-l-2xl">
                     {/* Top-right floating 01 / 04 pill counter */}
                     {!work.isVideo && totalSlides > 0 && (
                       <div
                         aria-live="polite"
-                        className="pointer-events-none absolute right-3.5 top-3.5 z-20 rounded-full border border-white/15 bg-zinc-950/70 px-2.5 py-1 font-mono text-[11px] tabular-nums tracking-wider text-zinc-100 backdrop-blur-md"
+                        className="pointer-events-none absolute right-3.5 top-3.5 z-20 rounded-full border border-border/80 bg-background/80 px-2.5 py-1 font-mono text-[11px] tabular-nums tracking-wider text-foreground backdrop-blur-md dark:border-white/15 dark:bg-zinc-950/70 dark:text-zinc-100"
                       >
                         {padTwo(slideIndex + 1)} / {padTwo(totalSlides)}
                       </div>
@@ -349,7 +348,7 @@ export function WorkLightbox({
                             onClick={goPrev}
                             className="group/nav absolute inset-y-0 left-0 flex w-1/3 cursor-pointer items-center justify-start px-3 focus-visible:outline-none"
                           >
-                            <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-zinc-950/65 text-zinc-100 opacity-85 backdrop-blur-md transition-all group-hover/nav:scale-105 group-hover/nav:border-white/55 group-hover/nav:opacity-100">
+                            <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/80 bg-background/80 text-foreground opacity-85 backdrop-blur-md transition-all group-hover/nav:scale-105 group-hover/nav:border-foreground/50 group-hover/nav:opacity-100 dark:border-white/15 dark:bg-zinc-950/65 dark:text-zinc-100 dark:group-hover/nav:border-white/55">
                               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                             </span>
                           </button>
@@ -359,7 +358,7 @@ export function WorkLightbox({
                             onClick={goNext}
                             className="group/nav absolute inset-y-0 right-0 flex w-1/3 cursor-pointer items-center justify-end px-3 focus-visible:outline-none"
                           >
-                            <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-zinc-950/65 text-zinc-100 opacity-85 backdrop-blur-md transition-all group-hover/nav:scale-105 group-hover/nav:border-white/55 group-hover/nav:opacity-100">
+                            <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/80 bg-background/80 text-foreground opacity-85 backdrop-blur-md transition-all group-hover/nav:scale-105 group-hover/nav:border-foreground/50 group-hover/nav:opacity-100 dark:border-white/15 dark:bg-zinc-950/65 dark:text-zinc-100 dark:group-hover/nav:border-white/55">
                               <ChevronRight className="h-4 w-4" aria-hidden="true" />
                             </span>
                           </button>
@@ -369,7 +368,7 @@ export function WorkLightbox({
 
                     {/* Bottom Mini-Thumbnail Filmstrip */}
                     {!work.isVideo && totalSlides > 1 && (
-                      <div className="border-t border-zinc-800/80 bg-zinc-950/95 px-3 py-2">
+                      <div className="border-t border-border bg-surface/95 px-3 py-2 dark:border-zinc-800/80 dark:bg-zinc-950/95">
                         <div
                           className="no-scrollbar mx-auto flex max-w-full items-center justify-center gap-1.5 overflow-x-auto py-0.5"
                           role="list"
@@ -388,7 +387,7 @@ export function WorkLightbox({
                                   setSlideIndex(idx);
                                 }}
                                 className={cn(
-                                  'relative h-12 w-9 shrink-0 cursor-pointer overflow-hidden rounded-sm bg-zinc-900 transition-opacity',
+                                  'relative h-12 w-9 shrink-0 cursor-pointer overflow-hidden rounded-sm bg-muted transition-opacity dark:bg-zinc-900',
                                   isCurrent
                                     ? 'opacity-100'
                                     : 'opacity-45 hover:opacity-85'
@@ -410,7 +409,7 @@ export function WorkLightbox({
                                       stiffness: 520,
                                       damping: 34,
                                     }}
-                                    className="pointer-events-none absolute inset-0 rounded-sm ring-2 ring-inset ring-white"
+                                    className="pointer-events-none absolute inset-0 rounded-sm ring-2 ring-inset ring-foreground dark:ring-white"
                                     aria-hidden="true"
                                   />
                                 )}
@@ -530,34 +529,14 @@ export function WorkLightbox({
 
                       <Separator />
 
-                      {/* On-demand Neon Prompt Card */}
+                      {/* On-demand Bilingual Prompt Card (Photos & Videos) */}
                       <PromptPanel
                         slug={work.slug}
                         hasPrompt={work.hasPrompt}
+                        promptSource={work.promptSource}
                         onPromptReady={handlePromptReady}
                         copiedSignal={copiedSignal}
                       />
-
-                      {work.driveFolderUrl && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          asChild
-                          className="w-full justify-between"
-                        >
-                          <a
-                            href={work.driveFolderUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            <span>{locale.driveArchive}</span>
-                            <FolderOpen
-                              className="h-3.5 w-3.5 opacity-70"
-                              aria-hidden="true"
-                            />
-                          </a>
-                        </Button>
-                      )}
                     </div>
 
                     {/* Bottom Prev / Next Work Navigation */}

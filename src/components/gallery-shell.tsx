@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 react、motion/react、lucide-react、src/lib/i18n.ts、src/components/* 与 src/types/portfolio.ts
- * [OUTPUT]: 导出 GalleryShell 主画廊工作室视图（命令搜索顶栏、编辑部 Masthead + KPI 条、图片/视频 2 项切换、3/4/5 列密度与排序、卡片原点 FLIP 灯箱）
+ * [OUTPUT]: 导出 GalleryShell 主画廊工作室视图（命令搜索顶栏、极简编辑部 Masthead、图片/视频 2 项切换、3/4/5 列密度与排序、卡片原点 FLIP 灯箱）
  * [POS]: src/components 的 /works 主路由交互控制器，承接 SSR 首屏作品数据并提供零刷新切换体验
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -167,6 +167,9 @@ export function GalleryShell({
     } else if (sortMode === 'prompt') {
       sorted.sort((a, b) => {
         if (a.hasPrompt !== b.hasPrompt) return a.hasPrompt ? -1 : 1;
+        const aOriginal = a.promptSource === 'original' ? 1 : 0;
+        const bOriginal = b.promptSource === 'original' ? 1 : 0;
+        if (aOriginal !== bOriginal) return bOriginal - aOriginal;
         const dateCmp = b.date.localeCompare(a.date);
         return dateCmp !== 0 ? dateCmp : b.no - a.no;
       });
@@ -233,83 +236,19 @@ export function GalleryShell({
         }}
       />
 
-      {/* Editorial Masthead + Clean 3-Stat KPI Strip (Photos / Videos / Prompts) */}
+      {/* Minimalist Editorial Masthead */}
       <section className="mx-auto w-full max-w-[1440px] px-4 pb-6 pt-7 sm:px-8 sm:pb-8 sm:pt-10">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div className="max-w-2xl space-y-2">
-            <h1
-              id="works-heading"
-              tabIndex={-1}
-              className="font-display text-4xl font-normal tracking-tight text-foreground sm:text-5xl lg:text-[3.4rem] lg:leading-[1.08]"
-            >
-              {locale.mastheadTitle}
-            </h1>
-            <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-              {locale.mastheadSubtitle}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2 sm:gap-2.5 lg:w-auto">
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.97 }}
-              onClick={() => handleSelectTab('photo')}
-              className={cn(
-                'flex min-w-[92px] cursor-pointer flex-col items-start rounded-md border px-3 py-2 text-left transition-colors sm:min-w-[116px] sm:px-3.5 sm:py-2.5',
-                activeTab === 'photo'
-                  ? 'border-foreground bg-muted/80 text-foreground'
-                  : 'border-border bg-surface/60 text-muted-foreground hover:border-border-strong hover:text-foreground'
-              )}
-            >
-              <span className="font-mono text-lg font-medium leading-none tabular-nums text-foreground sm:text-xl">
-                {initialFacets.photo}
-              </span>
-              <span className="mt-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                {locale.kpiPhotos}
-              </span>
-            </motion.button>
-
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.97 }}
-              onClick={() => handleSelectTab('video')}
-              className={cn(
-                'flex min-w-[92px] cursor-pointer flex-col items-start rounded-md border px-3 py-2 text-left transition-colors sm:min-w-[116px] sm:px-3.5 sm:py-2.5',
-                activeTab === 'video'
-                  ? 'border-foreground bg-muted/80 text-foreground'
-                  : 'border-border bg-surface/60 text-muted-foreground hover:border-border-strong hover:text-foreground'
-              )}
-            >
-              <span className="font-mono text-lg font-medium leading-none tabular-nums text-foreground sm:text-xl">
-                {initialFacets.video}
-              </span>
-              <span className="mt-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                {locale.kpiVideos}
-              </span>
-            </motion.button>
-
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.97 }}
-              onClick={() => {
-                handleSelectTab('photo');
-                setSortMode('prompt');
-              }}
-              className={cn(
-                'flex min-w-[92px] cursor-pointer flex-col items-start rounded-md border px-3 py-2 text-left transition-colors sm:min-w-[116px] sm:px-3.5 sm:py-2.5',
-                activeTab === 'photo' && sortMode === 'prompt'
-                  ? 'border-foreground bg-muted/80 text-foreground'
-                  : 'border-border bg-surface/60 text-muted-foreground hover:border-border-strong hover:text-foreground'
-              )}
-            >
-              <span className="font-mono text-lg font-medium leading-none tabular-nums text-foreground sm:text-xl">
-                {initialFacets.prompt}
-              </span>
-              <span className="mt-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                {locale.kpiPrompts}
-              </span>
-            </motion.button>
-          </div>
+        <div className="max-w-2xl space-y-2">
+          <h1
+            id="works-heading"
+            tabIndex={-1}
+            className="font-display text-4xl font-normal tracking-tight text-foreground sm:text-5xl lg:text-[3.4rem] lg:leading-[1.08]"
+          >
+            {locale.mastheadTitle}
+          </h1>
+          <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+            {locale.mastheadSubtitle}
+          </p>
         </div>
 
         {/* Mobile-only Search Input (< md) */}

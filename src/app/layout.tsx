@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 next 的 Metadata、src/app/globals.css、src/lib/i18n.ts 与 src/components/providers.tsx
- * [OUTPUT]: 导出根布局 RootLayout 与 FRAME 默认站点 metadata（含防闪烁暗黑主题引导脚本）
+ * [OUTPUT]: 导出根布局 RootLayout 与 FRAME 默认站点 metadata（含跟随系统的防闪烁主题引导脚本）
  * [POS]: src/app 的根布局外壳，为全站路由注入极简黑白主题、字体与客户端上下文
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -27,7 +27,8 @@ const ANTI_FOUC_SCRIPT = `
 (function() {
   try {
     var saved = localStorage.getItem('frame-theme');
-    var isDark = saved ? saved === 'dark' : true;
+    var mql = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+    var isDark = saved === 'dark' ? true : saved === 'light' ? false : Boolean(mql && mql.matches);
     document.documentElement.classList.toggle('dark', isDark);
     var lang = localStorage.getItem('frame-lang');
     var langMap = { zh: 'zh-CN', en: 'en', ja: 'ja', ko: 'ko' };
@@ -40,9 +41,9 @@ const ANTI_FOUC_SCRIPT = `
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="zh-CN" className="dark" suppressHydrationWarning>
+    <html lang="zh-CN" suppressHydrationWarning>
       <head>
-        <meta name="color-scheme" content="dark light" />
+        <meta name="color-scheme" content="light dark" />
         <script dangerouslySetInnerHTML={{ __html: ANTI_FOUC_SCRIPT }} />
       </head>
       <body className="bg-background text-foreground antialiased">

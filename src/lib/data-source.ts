@@ -1,7 +1,7 @@
 /**
- * [INPUT]: 依赖 node:fs、node:path、src/lib/db.ts、src/lib/cdn.ts 与根 data/works.json、data/drive-manifest.json
- * [OUTPUT]: 导出 getHealthSummary、queryWorks、getWorkBySlug 与 getWorkPromptBySlug
- * [POS]: src/lib 的双模数据仓储，提供 Neon 瞬态重试、60s 作品列表 TTL 缓存（含并发去重）、本地 JSON 回退与零 prompt 列表泄露边界
+ * [INPUT]: 依赖 node:fs、node:path、src/lib/db.ts、src/lib/cdn.ts 与根 data/works.json
+ * [OUTPUT]: 导出 getHealthSummary、queryWorks、getWorkBySlug 与 getWorkPromptBySlug（双语提示词契约）
+ * [POS]: src/lib 的双模数据仓储，提供 Neon 瞬态重试、60s 作品列表 TTL 缓存（含并发去重与未迁移列降级兼容）、本地 JSON 回退与零 prompt 正文列表泄露边界
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import fs from 'node:fs';
@@ -11,6 +11,7 @@ import { getNeonSql, withNeonRetry } from '@/lib/db';
 import type {
   DataSourceMode,
   HealthApiResponse,
+  PromptSource,
   WorkDetailItem,
   WorkListItem,
   WorkMediaItem,
@@ -43,8 +44,12 @@ interface RawWorkRecord {
   tags?: string[];
   hasPrompt?: boolean;
   prompt?: string | null;
+  promptZh?: string | null;
+  promptEn?: string | null;
+  promptSource?: PromptSource | null;
   isVideo?: boolean;
   videoUrl?: string | null;
+  detailUrl?: string | null;
   coverImage?: string;
   coverWidth?: number;
   coverHeight?: number;
@@ -58,10 +63,6 @@ interface RawWorksFile {
   works: RawWorkRecord[];
 }
 
-interface RawDriveManifest {
-  folders?: Array<{ key?: string; name?: string; url?: string }>;
-}
-
 interface NeonWorkRow {
   slug: string;
   id: string;
@@ -73,18 +74,39 @@ interface NeonWorkRow {
   has_prompt: boolean;
   is_video: boolean;
   video_path: string | null;
+  detail_url?: string | null;
   cover_path: string;
   cover_width: number | null;
   cover_height: number | null;
   image_count: number;
   images: RawWorkMedia[] | string;
-  drive_folder_url: string | null;
   sort_order: number;
+  prompt_source?: string | null;
+}
+
+interface NeonPromptRow {
+  slug: string;
+  has_prompt: boolean;
+  prompt_text: string | null;
+  prompt_zh?: string | null;
+  prompt_en?: string | null;
+  prompt_source?: string | null;
+  access_tier: string;
+  updated_at: string | Date;
+}
+
+interface ResolvedPromptFields {
+  hasPrompt: boolean;
+  prompt: string | null;
+  promptZh: string | null;
+  promptEn: string | null;
+  promptSource: PromptSource | null;
 }
 
 export interface WorksQueryOptions {
   tag?: string;
   hasPrompt?: boolean;
+  promptSource?: PromptSource;
   isVideo?: boolean;
   q?: string;
   limit?: number;
@@ -98,42 +120,95 @@ interface WorksCacheEntry {
 }
 
 let cachedRawWorks: RawWorksFile | null = null;
-let cachedDriveMap: Map<string, string> | null = null;
+let cachedRawWorksMtimeMs: number | null = null;
+let cachedLocalWorksBySlug: Map<string, RawWorkRecord> | null = null;
 let cachedWorksEntry: WorksCacheEntry | null = null;
 let inflightWorksLoad: Promise<{
   items: WorkListItem[];
   dataSource: DataSourceMode;
 }> | null = null;
 
-function readJsonFile<T>(filename: string): T {
-  const fullPath = path.join(DATA_DIR, filename);
-  return JSON.parse(fs.readFileSync(fullPath, 'utf-8')) as T;
+function normalizeNonEmptyString(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function normalizePromptSource(value: unknown): PromptSource | null {
+  if (value === 'original' || value === 'inferred') {
+    return value;
+  }
+  return null;
+}
+
+function resolvePromptFields(input: {
+  prompt?: unknown;
+  promptZh?: unknown;
+  promptEn?: unknown;
+  promptSource?: unknown;
+}): ResolvedPromptFields {
+  const promptZh = normalizeNonEmptyString(input.promptZh);
+  const promptEn = normalizeNonEmptyString(input.promptEn);
+  const legacyPrompt = normalizeNonEmptyString(input.prompt);
+  const prompt = promptZh ?? promptEn ?? legacyPrompt ?? null;
+  const hasPrompt = Boolean(prompt);
+  const promptSource: PromptSource | null = hasPrompt
+    ? (normalizePromptSource(input.promptSource) ?? 'original')
+    : null;
+
+  return {
+    hasPrompt,
+    prompt,
+    promptZh,
+    promptEn,
+    promptSource,
+  };
+}
+
+function isMissingPromptColumnError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const err = error as { code?: unknown; message?: unknown; cause?: unknown };
+  if (err.code === '42703') return true;
+  const msg = typeof err.message === 'string' ? err.message.toLowerCase() : '';
+  if (
+    msg.includes('does not exist') &&
+    (msg.includes('prompt_zh') ||
+      msg.includes('prompt_en') ||
+      msg.includes('prompt_source'))
+  ) {
+    return true;
+  }
+  if (err.cause && err.cause !== error) {
+    return isMissingPromptColumnError(err.cause);
+  }
+  return false;
 }
 
 function getLocalRawWorks(): RawWorksFile {
-  if (!cachedRawWorks) {
-    cachedRawWorks = readJsonFile<RawWorksFile>('works.json');
+  const fullPath = path.join(DATA_DIR, 'works.json');
+  const mtimeMs = fs.statSync(fullPath).mtimeMs;
+  if (!cachedRawWorks || cachedRawWorksMtimeMs !== mtimeMs) {
+    cachedRawWorks = JSON.parse(
+      fs.readFileSync(fullPath, 'utf-8')
+    ) as RawWorksFile;
+    cachedRawWorksMtimeMs = mtimeMs;
+    const bySlug = new Map<string, RawWorkRecord>();
+    for (const work of cachedRawWorks.works) {
+      bySlug.set(work.slug, work);
+    }
+    cachedLocalWorksBySlug = bySlug;
+    cachedWorksEntry = null;
   }
   return cachedRawWorks;
 }
 
-function getDriveFolderMap(): Map<string, string> {
-  if (!cachedDriveMap) {
-    const map = new Map<string, string>();
-    const manifestPath = path.join(DATA_DIR, 'drive-manifest.json');
-    if (fs.existsSync(manifestPath)) {
-      const manifest = JSON.parse(
-        fs.readFileSync(manifestPath, 'utf-8')
-      ) as RawDriveManifest;
-      for (const folder of manifest.folders ?? []) {
-        if (folder.key?.startsWith('works/') && folder.name && folder.url) {
-          map.set(folder.name, folder.url);
-        }
-      }
-    }
-    cachedDriveMap = map;
+function tryGetLocalWorksBySlug(): Map<string, RawWorkRecord> {
+  try {
+    getLocalRawWorks();
+    return cachedLocalWorksBySlug ?? new Map();
+  } catch {
+    return new Map();
   }
-  return cachedDriveMap;
 }
 
 function mapMediaList(
@@ -157,10 +232,7 @@ function mapMediaList(
   });
 }
 
-function mapRawWorkToListItem(
-  raw: RawWorkRecord,
-  driveMap: Map<string, string>
-): WorkListItem {
+function mapRawWorkToListItem(raw: RawWorkRecord): WorkListItem {
   const displayTitle = raw.displayTitle || raw.title;
   const media = mapMediaList(raw.media, displayTitle);
   const coverUrl = resolveAssetUrl(
@@ -171,6 +243,12 @@ function mapRawWorkToListItem(
         raw.videoUrl || raw.media?.find((m) => m.mediaType === 'video')?.localPath
       )
     : null;
+  const resolvedPrompt = resolvePromptFields({
+    prompt: raw.prompt,
+    promptZh: raw.promptZh,
+    promptEn: raw.promptEn,
+    promptSource: raw.promptSource,
+  });
 
   return {
     id: raw.id,
@@ -180,7 +258,8 @@ function mapRawWorkToListItem(
     title: raw.title,
     displayTitle,
     tags: Array.isArray(raw.tags) ? raw.tags : [],
-    hasPrompt: Boolean(raw.hasPrompt),
+    hasPrompt: Boolean(raw.hasPrompt || resolvedPrompt.hasPrompt),
+    promptSource: resolvedPrompt.promptSource,
     isVideo: Boolean(raw.isVideo),
     videoUrl: videoUrl || null,
     coverUrl,
@@ -189,13 +268,13 @@ function mapRawWorkToListItem(
     imageCount:
       raw.imageCount ?? media.filter((m) => m.mediaType === 'image').length,
     media,
-    driveFolderUrl: driveMap.get(raw.slug) ?? null,
+    detailUrl: normalizeNonEmptyString(raw.detailUrl),
   };
 }
 
 function mapNeonRowToListItem(
   row: NeonWorkRow,
-  driveMap: Map<string, string>
+  localWork?: RawWorkRecord
 ): WorkListItem {
   const displayTitle = row.display_title || row.title;
   const rawImages =
@@ -203,6 +282,20 @@ function mapNeonRowToListItem(
       ? (JSON.parse(row.images) as RawWorkMedia[])
       : row.images;
   const media = mapMediaList(rawImages, displayTitle);
+  const localPrompt = localWork
+    ? resolvePromptFields({
+        prompt: localWork.prompt,
+        promptZh: localWork.promptZh,
+        promptEn: localWork.promptEn,
+        promptSource: localWork.promptSource,
+      })
+    : null;
+  const hasPrompt = Boolean(row.has_prompt || localPrompt?.hasPrompt);
+  const promptSource: PromptSource | null = hasPrompt
+    ? (normalizePromptSource(row.prompt_source) ??
+      localPrompt?.promptSource ??
+      'original')
+    : null;
 
   return {
     id: row.id,
@@ -212,7 +305,8 @@ function mapNeonRowToListItem(
     title: row.title,
     displayTitle,
     tags: Array.isArray(row.tags) ? row.tags : [],
-    hasPrompt: Boolean(row.has_prompt),
+    hasPrompt,
+    promptSource,
     isVideo: Boolean(row.is_video),
     videoUrl:
       row.is_video && row.video_path ? resolveAssetUrl(row.video_path) : null,
@@ -222,7 +316,9 @@ function mapNeonRowToListItem(
     imageCount:
       row.image_count ?? media.filter((m) => m.mediaType === 'image').length,
     media,
-    driveFolderUrl: row.drive_folder_url ?? driveMap.get(row.slug) ?? null,
+    detailUrl:
+      normalizeNonEmptyString(row.detail_url) ??
+      normalizeNonEmptyString(localWork?.detailUrl),
   };
 }
 
@@ -231,13 +327,22 @@ function computeFacets(allItems: WorkListItem[]): WorksFacets {
   let photo = 0;
   let video = 0;
   let prompt = 0;
+  let originalPrompts = 0;
+  let inferredPrompts = 0;
 
   for (const item of allItems) {
+    if (item.hasPrompt) {
+      prompt += 1;
+      if (item.promptSource === 'inferred') {
+        inferredPrompts += 1;
+      } else {
+        originalPrompts += 1;
+      }
+    }
     if (item.isVideo) {
       video += 1;
     } else {
       photo += 1;
-      if (item.hasPrompt) prompt += 1;
       for (const tag of item.tags) {
         tags[tag] = (tags[tag] ?? 0) + 1;
       }
@@ -249,6 +354,8 @@ function computeFacets(allItems: WorkListItem[]): WorksFacets {
     photo,
     video,
     prompt,
+    originalPrompts,
+    inferredPrompts,
     tags,
   };
 }
@@ -264,6 +371,11 @@ function applyQueryFilter(
   }
   if (opts.hasPrompt === true) {
     result = result.filter((item) => item.hasPrompt);
+  }
+  if (opts.promptSource === 'original' || opts.promptSource === 'inferred') {
+    result = result.filter(
+      (item) => item.hasPrompt && item.promptSource === opts.promptSource
+    );
   }
   if (opts.tag) {
     const targetTag = opts.tag.trim().toLowerCase();
@@ -292,6 +404,7 @@ async function loadAllWorkListItems(): Promise<{
 }> {
   const sql = getNeonSql();
   const expectedSource: DataSourceMode = sql ? 'neon' : 'local';
+  const localWorksBySlug = tryGetLocalWorksBySlug();
   const now = Date.now();
 
   if (
@@ -309,23 +422,41 @@ async function loadAllWorkListItems(): Promise<{
     return inflightWorksLoad;
   }
 
-  const driveMap = getDriveFolderMap();
-
   const loadPromise = (async () => {
     if (sql) {
-      const rows = (await withNeonRetry(
-        () => sql`
-          SELECT
-            slug, id, no, date, title, display_title, tags,
-            has_prompt, is_video, video_path,
-            cover_path, cover_width, cover_height, image_count,
-            images, drive_folder_url, sort_order
-          FROM works
-          ORDER BY sort_order ASC, no DESC
-        `
-      )) as NeonWorkRow[];
+      let rows: NeonWorkRow[];
+      try {
+        rows = (await withNeonRetry(
+          () => sql`
+            SELECT
+              w.slug, w.id, w.no, w.date, w.title, w.display_title, w.tags,
+              w.has_prompt, w.is_video, w.video_path, w.detail_url,
+              w.cover_path, w.cover_width, w.cover_height, w.image_count,
+              w.images, w.sort_order,
+              p.prompt_source
+            FROM works w
+            LEFT JOIN work_prompts p ON p.work_slug = w.slug
+            ORDER BY w.sort_order ASC, w.no DESC
+          `
+        )) as NeonWorkRow[];
+      } catch (error) {
+        if (!isMissingPromptColumnError(error)) throw error;
+        rows = (await withNeonRetry(
+          () => sql`
+            SELECT
+              slug, id, no, date, title, display_title, tags,
+              has_prompt, is_video, video_path, detail_url,
+              cover_path, cover_width, cover_height, image_count,
+              images, sort_order
+            FROM works
+            ORDER BY sort_order ASC, no DESC
+          `
+        )) as NeonWorkRow[];
+      }
 
-      const items = rows.map((row) => mapNeonRowToListItem(row, driveMap));
+      const items = rows.map((row) =>
+        mapNeonRowToListItem(row, localWorksBySlug.get(row.slug))
+      );
       cachedWorksEntry = {
         items,
         dataSource: 'neon',
@@ -335,7 +466,7 @@ async function loadAllWorkListItems(): Promise<{
     }
 
     const rawFile = getLocalRawWorks();
-    const items = rawFile.works.map((w) => mapRawWorkToListItem(w, driveMap));
+    const items = rawFile.works.map((w) => mapRawWorkToListItem(w));
     cachedWorksEntry = {
       items,
       dataSource: 'local',
@@ -427,34 +558,90 @@ export async function getWorkPromptBySlug(
   const sql = getNeonSql();
 
   if (sql) {
-    const rows = (await withNeonRetry(
-      () => sql`
-        SELECT
-          w.slug,
-          w.has_prompt,
-          p.prompt_text,
-          COALESCE(p.access_tier, 'public') AS access_tier,
-          COALESCE(p.updated_at, w.updated_at) AS updated_at
-        FROM works w
-        LEFT JOIN work_prompts p ON p.work_slug = w.slug
-        WHERE w.slug = ${slug} OR w.id = ${slug}
-        LIMIT 1
-      `
-    )) as Array<{
-      slug: string;
-      has_prompt: boolean;
-      prompt_text: string | null;
-      access_tier: string;
-      updated_at: string | Date;
-    }>;
+    let rows: NeonPromptRow[];
+    try {
+      rows = (await withNeonRetry(
+        () => sql`
+          SELECT
+            w.slug,
+            w.has_prompt,
+            p.prompt_text,
+            p.prompt_zh,
+            p.prompt_en,
+            p.prompt_source,
+            COALESCE(p.access_tier, 'public') AS access_tier,
+            COALESCE(p.updated_at, w.updated_at) AS updated_at
+          FROM works w
+          LEFT JOIN work_prompts p ON p.work_slug = w.slug
+          WHERE w.slug = ${slug} OR w.id = ${slug}
+          LIMIT 1
+        `
+      )) as NeonPromptRow[];
+    } catch (error) {
+      if (!isMissingPromptColumnError(error)) throw error;
+      rows = (await withNeonRetry(
+        () => sql`
+          SELECT
+            w.slug,
+            w.has_prompt,
+            p.prompt_text,
+            COALESCE(p.access_tier, 'public') AS access_tier,
+            COALESCE(p.updated_at, w.updated_at) AS updated_at
+          FROM works w
+          LEFT JOIN work_prompts p ON p.work_slug = w.slug
+          WHERE w.slug = ${slug} OR w.id = ${slug}
+          LIMIT 1
+        `
+      )) as NeonPromptRow[];
+    }
 
     const row = rows[0];
     if (!row) return null;
 
+    const neonResolved = resolvePromptFields({
+      prompt: row.has_prompt ? row.prompt_text : null,
+      promptZh: row.prompt_zh,
+      promptEn: row.prompt_en,
+      promptSource: row.prompt_source,
+    });
+
+    // If Neon has not been migrated/seeded with bilingual fields yet, gracefully enrich from local works.json.
+    const needsLocalBilingualFallback =
+      !neonResolved.promptZh && !neonResolved.promptEn;
+    const localWork = needsLocalBilingualFallback
+      ? tryGetLocalWorksBySlug().get(row.slug)
+      : undefined;
+    const localResolved = localWork
+      ? resolvePromptFields({
+          prompt: localWork.prompt,
+          promptZh: localWork.promptZh,
+          promptEn: localWork.promptEn,
+          promptSource: localWork.promptSource,
+        })
+      : null;
+
+    const finalResolved =
+      localResolved && (localResolved.promptZh || localResolved.promptEn)
+        ? {
+            hasPrompt: true,
+            prompt:
+              localResolved.promptZh ??
+              localResolved.promptEn ??
+              neonResolved.prompt ??
+              localResolved.prompt,
+            promptZh: localResolved.promptZh,
+            promptEn: localResolved.promptEn,
+            promptSource: localResolved.promptSource ?? neonResolved.promptSource,
+          }
+        : neonResolved;
+
     return {
       slug: row.slug,
-      hasPrompt: Boolean(row.has_prompt && row.prompt_text),
-      prompt: row.has_prompt && row.prompt_text ? row.prompt_text : null,
+      hasPrompt: finalResolved.hasPrompt,
+      prompt: finalResolved.prompt,
+      promptZh: finalResolved.promptZh,
+      promptEn: finalResolved.promptEn,
+      promptSource: finalResolved.promptSource,
       accessTier: row.access_tier || 'public',
       updatedAt:
         row.updated_at instanceof Date
@@ -468,10 +655,20 @@ export async function getWorkPromptBySlug(
   const work = rawFile.works.find((w) => w.slug === slug || w.id === slug);
   if (!work) return null;
 
+  const resolved = resolvePromptFields({
+    prompt: work.prompt,
+    promptZh: work.promptZh,
+    promptEn: work.promptEn,
+    promptSource: work.promptSource,
+  });
+
   return {
     slug: work.slug,
-    hasPrompt: Boolean(work.hasPrompt && work.prompt),
-    prompt: work.hasPrompt && work.prompt ? work.prompt : null,
+    hasPrompt: resolved.hasPrompt,
+    prompt: resolved.prompt,
+    promptZh: resolved.promptZh,
+    promptEn: resolved.promptEn,
+    promptSource: resolved.promptSource,
     accessTier: 'public',
     updatedAt: rawFile.updated ?? new Date().toISOString(),
     dataSource: 'local',

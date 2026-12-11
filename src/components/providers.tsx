@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 react、motion/react、src/lib/i18n.ts、src/components/ui/tooltip.tsx、src/components/ui/toast.tsx 与 src/types/portfolio.ts
- * [OUTPUT]: 导出 AppProviders 与 useAppContext（统一管理 frame-theme、frame-lang、reducedMotion 与全局 Toast）
+ * [OUTPUT]: 导出 AppProviders 与 useAppContext（统一管理跟随系统的 frame-theme、frame-lang、reducedMotion 与全局 Toast）
  * [POS]: src/components 的全局客户端上下文根壳，被 src/app/layout.tsx 包裹全站页面
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -38,20 +38,28 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProviders({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<ThemeMode>('dark');
+  const [theme, setTheme] = useState<ThemeMode>('light');
   const [lang, setLangState] = useState<LangCode>('zh');
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
 
   useEffect(() => {
+    const mql =
+      typeof window !== 'undefined' && window.matchMedia
+        ? window.matchMedia('(prefers-color-scheme: dark)')
+        : null;
+
+    const applyTheme = (mode: ThemeMode) => {
+      setTheme(mode);
+      document.documentElement.classList.toggle('dark', mode === 'dark');
+    };
+
     try {
       const savedTheme = window.localStorage.getItem(THEME_KEY);
       if (savedTheme === 'light' || savedTheme === 'dark') {
-        setTheme(savedTheme);
-        document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+        applyTheme(savedTheme);
       } else {
-        const isDark = document.documentElement.classList.contains('dark');
-        setTheme(isDark ? 'dark' : 'light');
+        applyTheme(mql?.matches ? 'dark' : 'light');
       }
 
       const savedLang = window.localStorage.getItem(LANG_KEY);
@@ -65,8 +73,21 @@ export function AppProviders({ children }: { children: ReactNode }) {
         document.documentElement.lang = LANG_HTML_MAP[savedLang];
       }
     } catch {
-      // ignore storage errors
+      applyTheme(mql?.matches ? 'dark' : 'light');
     }
+
+    if (!mql) return;
+    const onSystemThemeChange = (e: MediaQueryListEvent) => {
+      try {
+        const saved = window.localStorage.getItem(THEME_KEY);
+        if (saved === 'light' || saved === 'dark') return;
+      } catch {
+        // ignore
+      }
+      applyTheme(e.matches ? 'dark' : 'light');
+    };
+    mql.addEventListener('change', onSystemThemeChange);
+    return () => mql.removeEventListener('change', onSystemThemeChange);
   }, []);
 
   const toggleTheme = useCallback(() => {
@@ -74,7 +95,16 @@ export function AppProviders({ children }: { children: ReactNode }) {
       const next: ThemeMode = prev === 'dark' ? 'light' : 'dark';
       document.documentElement.classList.toggle('dark', next === 'dark');
       try {
-        window.localStorage.setItem(THEME_KEY, next);
+        const systemMode: ThemeMode = window.matchMedia?.(
+          '(prefers-color-scheme: dark)'
+        ).matches
+          ? 'dark'
+          : 'light';
+        if (next === systemMode) {
+          window.localStorage.removeItem(THEME_KEY);
+        } else {
+          window.localStorage.setItem(THEME_KEY, next);
+        }
       } catch {
         // ignore
       }

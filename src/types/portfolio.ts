@@ -1,7 +1,7 @@
 /**
  * [INPUT]: 无外部模块依赖，定义 FRAME 画廊前后端共享的领域数据契约
- * [OUTPUT]: 导出 ThemeMode、LangCode、GridDensity、SortMode、WorkMediaItem、WorkListItem、WorkDetailItem、WorkPromptResponse、WorksApiResponse、HealthApiResponse
- * [POS]: src/types 的唯一契约层，在类型层面隔离列表元数据与按需拉取的独立提示词文本
+ * [OUTPUT]: 导出 ThemeMode、LangCode、GridDensity、SortMode、PromptSource、PromptLang、WorkMediaItem、WorkListItem、WorkDetailItem、WorkPromptResponse、WorksApiResponse、HealthApiResponse
+ * [POS]: src/types 的唯一契约层，在类型层面隔离列表元数据与按需拉取的双语提示词文本
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 
@@ -11,6 +11,8 @@ export type DataSourceMode = 'neon' | 'local';
 export type CdnMode = 'cdn' | 'local';
 export type GridDensity = 3 | 4 | 5;
 export type SortMode = 'latest' | 'archive' | 'prompt';
+export type PromptSource = 'original' | 'inferred';
+export type PromptLang = 'zh' | 'en';
 
 export interface WorkMediaItem {
   index: number;
@@ -36,6 +38,7 @@ export interface WorkListItem {
   displayTitle: string;
   tags: string[];
   hasPrompt: boolean;
+  promptSource?: PromptSource | null;
   isVideo: boolean;
   videoUrl: string | null;
   coverUrl: string;
@@ -43,7 +46,8 @@ export interface WorkListItem {
   coverHeight: number;
   imageCount: number;
   media: WorkMediaItem[];
-  driveFolderUrl: string | null;
+  /** Original X post permalink; null when the source has no public post. */
+  detailUrl: string | null;
 }
 
 export interface WorkDetailItem extends WorkListItem {
@@ -55,6 +59,9 @@ export interface WorkPromptResponse {
   slug: string;
   hasPrompt: boolean;
   prompt: string | null;
+  promptZh: string | null;
+  promptEn: string | null;
+  promptSource: PromptSource | null;
   accessTier: string;
   updatedAt: string;
   dataSource: DataSourceMode;
@@ -65,6 +72,8 @@ export interface WorksFacets {
   photo: number;
   video: number;
   prompt: number;
+  originalPrompts: number;
+  inferredPrompts: number;
   tags: Record<string, number>;
 }
 
