@@ -21,6 +21,33 @@ import type {
 } from '@/types/portfolio';
 
 const promptCache = new Map<string, WorkPromptResponse>();
+const inflightPrompts = new Map<string, Promise<WorkPromptResponse>>();
+
+function fetchPromptOnce(slug: string): Promise<WorkPromptResponse> {
+  const cached = promptCache.get(slug);
+  if (cached) return Promise.resolve(cached);
+
+  const existing = inflightPrompts.get(slug);
+  if (existing) return existing;
+
+  const request = fetch(`/api/works/${encodeURIComponent(slug)}/prompt`, {
+    headers: { Accept: 'application/json' },
+  })
+    .then(async (res) => {
+      if (!res.ok) {
+        throw new Error(`Failed to fetch prompt (${res.status})`);
+      }
+      const payload = (await res.json()) as WorkPromptResponse;
+      promptCache.set(slug, payload);
+      return payload;
+    })
+    .finally(() => {
+      inflightPrompts.delete(slug);
+    });
+
+  inflightPrompts.set(slug, request);
+  return request;
+}
 
 interface PromptPanelProps {
   slug: string;
@@ -91,32 +118,25 @@ export function PromptPanel({
       return;
     }
 
-    const controller = new AbortController();
+    let cancelled = false;
     setLoading(true);
     setData(null);
 
-    fetch(`/api/works/${encodeURIComponent(slug)}/prompt`, {
-      signal: controller.signal,
-      headers: { Accept: 'application/json' },
-    })
-      .then(async (res) => {
-        if (!res.ok) {
-          throw new Error(`Failed to fetch prompt (${res.status})`);
-        }
-        return (await res.json()) as WorkPromptResponse;
-      })
+    fetchPromptOnce(slug)
       .then((payload) => {
-        promptCache.set(slug, payload);
+        if (cancelled) return;
         setData(payload);
         setLoading(false);
       })
       .catch((err: unknown) => {
-        if (controller.signal.aborted) return;
+        if (cancelled) return;
         setError(err instanceof Error ? err.message : 'Failed to load prompt');
         setLoading(false);
       });
 
-    return () => controller.abort();
+    return () => {
+      cancelled = true;
+    };
   }, [slug, hasPrompt]);
 
   const { zhText, enText, effectiveLang, activePromptText } = useMemo(() => {
