@@ -2,9 +2,9 @@ module: src/components/
 level: L2
 parent: src/CLAUDE.md
 members:
-  frame-logo.tsx: Geometric minimalist inline SVG viewfinder mark for FRAME
-  providers.tsx: Client root context combining MotionConfig (reducedMotion), TooltipProvider, system-aware frame-theme, frame-lang, and ToastFloating
-  site-header.tsx: 56px sticky flat frosted header with left FRAME logo and right-aligned 4-language menu and morphing Sun/Moon switch
+  imago-logo.tsx: Geometric minimalist inline SVG viewfinder mark for IMAGO
+  providers.tsx: Client root context combining MotionConfig (reducedMotion), TooltipProvider, system-aware imago-theme, imago-lang, and ToastFloating
+  site-header.tsx: 56px sticky flat frosted header with left IMAGO logo and right-aligned 4-language menu and morphing Sun/Moon switch
   filter-toolbar.tsx: Non-sticky 2-tab Photos/Videos segmented control with Motion layoutId pill, desktop 3/4/5-col density switcher, and sort dropdown
   work-card.tsx: Natural-aspect waterfall card with Xiaohongshu-style micro-LQIP Gaussian blur-up preloading, below-fold content-visibility deferral, DOMRect FLIP origin reporting, and video-only play badge
   work-media-stage.tsx: Shared full-bleed Xiaohongshu-style media stage with zero-flash mouse/touch drag-to-slide, zoom-in click handoff to OriginalImageViewer, decoded image cache, LQIP blur-up, compact hover-reveal arrows & borderless counter, fixed-size pagination dots, and video player
@@ -13,6 +13,6 @@ members:
   work-lightbox.tsx: Xiaohongshu-style card-origin FLIP split-pane Radix Dialog modal uniting WorkMediaStage, external backdrop close button, clean right content pane (title/tags/bilingual prompt/original site link), and prev/next work controls
   gallery-shell.tsx: /works studio orchestrator uniting minimalist header, Editorial Masthead, 2-tab toolbar, shortest-column balanced waterfall masonry with progressive IntersectionObserver batching, original-prompt-aware sorting, floating back-to-top, and FLIP lightbox
   work-detail-view.tsx: /works/[slug] standalone split-pane SSR detail layout uniting WorkMediaStage and clean bilingual prompt pane matching the studio lightbox
-  site-footer.tsx: Minimalist single-line monochrome footer with FRAME mark and back-to-top trigger
+  site-footer.tsx: Minimalist single-line monochrome footer with IMAGO mark and back-to-top trigger
   ui/: Real shadcn/ui Zinc monochrome primitives (button, badge, dialog, dropdown-menu, input, skeleton, separator, tooltip, toast)
 protocol: 变更时更新此头部，然后检查 CLAUDE.md

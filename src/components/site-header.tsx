@@ -1,6 +1,6 @@
 /**
- * [INPUT]: 依赖 react、next/link、motion/react、lucide-react、src/lib/i18n.ts、src/components/frame-logo.tsx、src/components/providers.tsx 与 src/components/ui/*
- * [OUTPUT]: 导出 SiteHeader 56px 极简黑白顶栏（左侧 FRAME 几何标志、右侧四语种与明暗主题切换，无边框无阴影毛玻璃）
+ * [INPUT]: 依赖 react、next/link、motion/react、lucide-react、src/lib/i18n.ts、src/components/imago-logo.tsx、src/components/providers.tsx 与 src/components/ui/*
+ * [OUTPUT]: 导出 SiteHeader 56px 极简黑白顶栏（左侧 IMAGO 几何标志、右侧四语种与明暗主题切换，无边框无阴影毛玻璃）
  * [POS]: src/components 的全局顶部导航壳，复用于 /works 与 /works/[slug] 页面
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -9,7 +9,7 @@
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, ChevronDown, Moon, Sun } from 'lucide-react';
-import { FrameLogo } from '@/components/frame-logo';
+import { ImagoLogo } from '@/components/imago-logo';
 import { useAppContext } from '@/components/providers';
 import { Button } from '@/components/ui/button';
 import {
@@ -41,7 +41,7 @@ export function SiteHeader({ onResetFilters }: SiteHeaderProps) {
   return (
     <header className="sticky top-0 z-40 h-14 w-full bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-8">
-        {/* Left: Geometric Brand Mark + FRAME Wordmark */}
+        {/* Left: Geometric Brand Mark + IMAGO Wordmark */}
         <Link
           href="/works"
           aria-label={BRAND_NAME}
@@ -49,7 +49,7 @@ export function SiteHeader({ onResetFilters }: SiteHeaderProps) {
           className="group inline-flex shrink-0 items-center gap-2.5 text-foreground"
         >
           <span className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-surface text-foreground transition-colors group-hover:border-foreground">
-            <FrameLogo className="h-4 w-4" />
+            <ImagoLogo className="h-4 w-4" />
           </span>
           <span className="font-mono text-sm font-semibold tracking-[0.22em]">
             {BRAND_NAME}

@@ -1,12 +1,12 @@
 /**
  * [INPUT]: 依赖 src/types/portfolio.ts 的 LangCode 类型
- * [OUTPUT]: 导出 FRAME 站点的四语种词典（zh/en/ja/ko）与语言元数据
+ * [OUTPUT]: 导出 IMAGO 平台的四语种词典（zh/en/ja/ko）与语言元数据
  * [POS]: src/lib 的独立国际化层，提供图片/视频双分类与工作室界面文案
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import type { LangCode } from '@/types/portfolio';
 
-export const BRAND_NAME = 'FRAME';
+export const BRAND_NAME = 'IMAGO';
 export const ORIGINAL_SITE_URL = 'https://www.alexselin.com';
 
 export const SUPPORTED_LANGS: readonly LangCode[] = ['zh', 'en', 'ja', 'ko'];
@@ -32,7 +32,7 @@ export const LANG_LABELS: Record<LangCode, string> = {
   ko: '한국어',
 };
 
-export interface FrameLocale {
+export interface ImagoLocale {
   siteTitle: string;
   siteDescription: string;
   mastheadTitle: string;
@@ -81,12 +81,12 @@ export interface FrameLocale {
   tags: Record<string, string>;
 }
 
-export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
+export const IMAGO_LOCALES: Record<LangCode, ImagoLocale> = {
   zh: {
-    siteTitle: 'FRAME｜光影与提示词档案',
-    siteDescription: '极简黑白摄影画廊与结构化提示词档案，收录写实人像影像与动态视频。',
-    mastheadTitle: '光影与提示词档案',
-    mastheadSubtitle: '结构化收录写实人像影像、动态视频与双语创作提示词，支持沉浸预览与一键复制。',
+    siteTitle: 'IMAGO｜光影创作与提示词平台',
+    siteDescription: '极简黑白视觉创作与提示词平台，收录写实人像影像、动态视频与双语结构化提示词。',
+    mastheadTitle: '光影创作与提示词平台',
+    mastheadSubtitle: '结构化收录写实人像影像、动态视频与双语创作提示词，支持沉浸审图与一键复用。',
     tabPhotos: '图片',
     tabVideos: '视频',
     sortLabel: '排序',
@@ -127,7 +127,7 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     nextSlide: '下一张',
     close: '关闭',
     backToTop: '返回顶部',
-    footerNote: '© 2026 FRAME · 光影与提示词档案',
+    footerNote: '© 2026 IMAGO · 光影创作与提示词平台',
     tags: {
       film: '胶片复古',
       rain: '雨天',
@@ -140,9 +140,9 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     },
   },
   en: {
-    siteTitle: 'FRAME | Visual & Prompt Archive',
-    siteDescription: 'Minimalist monochrome photography archive featuring editorial portrait sets, motion reels, and structured prompts.',
-    mastheadTitle: 'Visual & Prompt Archive',
+    siteTitle: 'IMAGO | Visual Studio & Prompt Platform',
+    siteDescription: 'Minimalist monochrome visual creation and prompt platform featuring editorial portrait sets, motion reels, and structured prompts.',
+    mastheadTitle: 'Visual Studio & Prompt Platform',
     mastheadSubtitle: 'Curated index of editorial portrait sets, motion reels, and bilingual structured prompts.',
     tabPhotos: 'Photos',
     tabVideos: 'Videos',
@@ -184,7 +184,7 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     nextSlide: 'Next slide',
     close: 'Close',
     backToTop: 'Back to top',
-    footerNote: '© 2026 FRAME · Visual & Prompt Archive',
+    footerNote: '© 2026 IMAGO · Visual Studio & Prompt Platform',
     tags: {
       film: 'Film & Retro',
       rain: 'Rainy Days',
@@ -197,10 +197,10 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     },
   },
   ja: {
-    siteTitle: 'FRAME｜光影とプロンプトアーカイブ',
-    siteDescription: 'ミニマルなモノクローム写真アーカイブ。写実ポートレート、動画、構造化プロンプトを収録。',
-    mastheadTitle: '光影とプロンプトアーカイブ',
-    mastheadSubtitle: '写実ポートレート、モーション動画、バイリンガルプロンプトを収録したギャラリー。',
+    siteTitle: 'IMAGO｜光影クリエイション＆プロンプト',
+    siteDescription: 'ミニマルなモノクローム視覚創作・プロンプトプラットフォーム。写実ポートレート、動画、構造化プロンプトを収録。',
+    mastheadTitle: '光影クリエイション＆プロンプト',
+    mastheadSubtitle: '写実ポートレート、モーション動画、バイリンガルプロンプトを収録したクリエイティブプラットフォーム。',
     tabPhotos: '写真',
     tabVideos: '動画',
     sortLabel: '並び替え',
@@ -241,7 +241,7 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     nextSlide: '次の画像',
     close: '閉じる',
     backToTop: 'トップへ戻る',
-    footerNote: '© 2026 FRAME · Visual & Prompt Archive',
+    footerNote: '© 2026 IMAGO · Visual Studio & Prompt Platform',
     tags: {
       film: 'フィルム・レトロ',
       rain: '雨の日',
@@ -254,10 +254,10 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     },
   },
   ko: {
-    siteTitle: 'FRAME｜비주얼 & 프롬프트 아카이브',
-    siteDescription: '미니멀 모노크롬 사진 갤러리 및 구조화된 프롬프트 아카이브.',
-    mastheadTitle: '비주얼 & 프롬프트 아카이브',
-    mastheadSubtitle: '인물 화보 시리즈, 모션 비디오, 이중 언어 구조화 프롬프트를 한눈에 감상하세요.',
+    siteTitle: 'IMAGO｜비주얼 스튜디오 & 프롬프트',
+    siteDescription: '미니멀 모노크롬 비주얼 크리에이션 및 구조화된 프롬프트 플랫폼.',
+    mastheadTitle: '비주얼 스튜디오 & 프롬프트',
+    mastheadSubtitle: '인물 화보 시리즈, 모션 비디오, 이중 언어 구조화 프롬프트를 한눈에 탐색하고 활용하세요.',
     tabPhotos: '사진',
     tabVideos: '비디오',
     sortLabel: '정렬',
@@ -298,7 +298,7 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     nextSlide: '다음 사진',
     close: '닫기',
     backToTop: '맨 위로',
-    footerNote: '© 2026 FRAME · Visual & Prompt Archive',
+    footerNote: '© 2026 IMAGO · Visual Studio & Prompt Platform',
     tags: {
       film: '필름·레트로',
       rain: '비 오는 날',
@@ -312,6 +312,6 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
   },
 };
 
-export function getLocale(lang: LangCode): FrameLocale {
-  return FRAME_LOCALES[lang] ?? FRAME_LOCALES.zh;
+export function getLocale(lang: LangCode): ImagoLocale {
+  return IMAGO_LOCALES[lang] ?? IMAGO_LOCALES.zh;
 }

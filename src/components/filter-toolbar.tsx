@@ -28,7 +28,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import type { FrameLocale } from '@/lib/i18n';
+import type { ImagoLocale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { GridDensity, SortMode, WorksFacets } from '@/types/portfolio';
 
@@ -40,7 +40,7 @@ export function formatMediaHash(tab: MediaTab): string {
 
 interface FilterToolbarProps {
   activeTab: MediaTab;
-  locale: FrameLocale;
+  locale: ImagoLocale;
   facets: WorksFacets;
   density: GridDensity;
   sortMode: SortMode;

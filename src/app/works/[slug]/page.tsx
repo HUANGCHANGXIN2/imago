@@ -1,13 +1,13 @@
 /**
  * [INPUT]: 依赖 next、next/navigation、src/lib/data-source.ts、src/lib/i18n.ts 与 src/components/work-detail-view.tsx
- * [OUTPUT]: 导出 /works/[slug] SSR 详情页与动态 generateMetadata（生成 {title}｜FRAME 与 CDN og:image）
+ * [OUTPUT]: 导出 /works/[slug] SSR 详情页与动态 generateMetadata（生成 {title}｜IMAGO 与 CDN og:image）
  * [POS]: src/app/works/[slug] 的单作品直达路由，兼顾 SEO 爬虫与深度链接分享
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getWorkBySlug } from '@/lib/data-source';
-import { BRAND_NAME, FRAME_LOCALES } from '@/lib/i18n';
+import { BRAND_NAME, IMAGO_LOCALES } from '@/lib/i18n';
 import { WorkDetailView } from '@/components/work-detail-view';
 
 export const dynamic = 'force-dynamic';
@@ -29,7 +29,7 @@ export async function generateMetadata({
   }
 
   const tagNames = work.tags
-    .map((t) => FRAME_LOCALES.zh.tags[t] ?? t)
+    .map((t) => IMAGO_LOCALES.zh.tags[t] ?? t)
     .join(' · ');
   const description = [
     work.displayTitle,

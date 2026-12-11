@@ -1,5 +1,5 @@
 /**
- * [INPUT]: 无外部模块依赖，定义 FRAME 画廊前后端共享的领域数据契约
+ * [INPUT]: 无外部模块依赖，定义 IMAGO 平台前后端共享的领域数据契约
  * [OUTPUT]: 导出 ThemeMode、LangCode、GridDensity、SortMode、PromptSource、PromptLang、WorkMediaItem、WorkListItem、WorkDetailItem、WorkPromptResponse、WorksApiResponse、HealthApiResponse
  * [POS]: src/types 的唯一契约层，在类型层面隔离列表元数据与按需拉取的双语提示词文本
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md

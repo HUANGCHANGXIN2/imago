@@ -1,7 +1,7 @@
-project: FRAME - Minimalist monochrome Next.js visual and prompt archive backed by Neon Postgres and Cloudflare R2 CDN
+project: IMAGO - Minimalist monochrome Next.js visual studio and prompt platform backed by Neon Postgres and Cloudflare R2 CDN
 stack: Next.js 15 (App Router) + React 19 + TypeScript 5 + Tailwind CSS v4 + shadcn/ui (Radix) + Motion + Neon Postgres + Cloudflare R2/S3
 directory:
-  src/: Next.js App Router pages, API route handlers, FRAME monochrome shadcn/ui studio components, dual-mode data layer, i18n, and TypeScript contracts (4 subdirectories: app/, components/, lib/, types/)
+  src/: Next.js App Router pages, API route handlers, IMAGO monochrome shadcn/ui studio components, dual-mode data layer, i18n, and TypeScript contracts (4 subdirectories: app/, components/, lib/, types/)
   db/: PostgreSQL schema DDL and indexes for works and work_prompts tables
   data/: Archive JSON payloads, asset/Drive/CDN manifests, and reference captures
   public/: Local static asset mirror served at /assets/ when NEXT_PUBLIC_CDN_BASE_URL is unset

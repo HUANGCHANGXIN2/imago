@@ -1,15 +1,15 @@
 /**
  * [INPUT]: 无外部模块依赖，纯几何内联 SVG 标志
- * [OUTPUT]: 导出 FrameLogo 极简取景框几何图形组件
+ * [OUTPUT]: 导出 ImagoLogo 极简取景框几何图形组件
  * [POS]: src/components 的品牌图形原语，用于顶栏与页脚，不依赖任何外部图片资产
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 
-interface FrameLogoProps {
+interface ImagoLogoProps {
   className?: string;
 }
 
-export function FrameLogo({ className = 'h-5 w-5' }: FrameLogoProps) {
+export function ImagoLogo({ className = 'h-5 w-5' }: ImagoLogoProps) {
   return (
     <svg
       viewBox="0 0 24 24"

@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 react、motion/react、src/lib/i18n.ts、src/components/ui/tooltip.tsx、src/components/ui/toast.tsx 与 src/types/portfolio.ts
- * [OUTPUT]: 导出 AppProviders 与 useAppContext（统一管理跟随系统的 frame-theme、frame-lang、reducedMotion 与全局 Toast）
+ * [OUTPUT]: 导出 AppProviders 与 useAppContext（统一管理跟随系统的 imago-theme、imago-lang、reducedMotion 与全局 Toast）
  * [POS]: src/components 的全局客户端上下文根壳，被 src/app/layout.tsx 包裹全站页面
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -19,16 +19,18 @@ import {
 import { MotionConfig } from 'motion/react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ToastFloating } from '@/components/ui/toast';
-import { getLocale, LANG_HTML_MAP, type FrameLocale } from '@/lib/i18n';
+import { getLocale, LANG_HTML_MAP, type ImagoLocale } from '@/lib/i18n';
 import type { LangCode, ThemeMode } from '@/types/portfolio';
 
-const THEME_KEY = 'frame-theme';
-const LANG_KEY = 'frame-lang';
+const THEME_KEY = 'imago-theme';
+const LANG_KEY = 'imago-lang';
+const LEGACY_THEME_KEY = 'frame-theme';
+const LEGACY_LANG_KEY = 'frame-lang';
 
 interface AppContextValue {
   theme: ThemeMode;
   lang: LangCode;
-  locale: FrameLocale;
+  locale: ImagoLocale;
   toggleTheme: () => void;
   setLang: (lang: LangCode) => void;
   showToast: (message: string) => void;
@@ -55,14 +57,35 @@ export function AppProviders({ children }: { children: ReactNode }) {
     };
 
     try {
-      const savedTheme = window.localStorage.getItem(THEME_KEY);
+      let savedTheme = window.localStorage.getItem(THEME_KEY);
+      if (!savedTheme) {
+        const legacyTheme = window.localStorage.getItem(LEGACY_THEME_KEY);
+        if (legacyTheme === 'light' || legacyTheme === 'dark') {
+          savedTheme = legacyTheme;
+          window.localStorage.setItem(THEME_KEY, legacyTheme);
+          window.localStorage.removeItem(LEGACY_THEME_KEY);
+        }
+      }
       if (savedTheme === 'light' || savedTheme === 'dark') {
         applyTheme(savedTheme);
       } else {
         applyTheme(mql?.matches ? 'dark' : 'light');
       }
 
-      const savedLang = window.localStorage.getItem(LANG_KEY);
+      let savedLang = window.localStorage.getItem(LANG_KEY);
+      if (!savedLang) {
+        const legacyLang = window.localStorage.getItem(LEGACY_LANG_KEY);
+        if (
+          legacyLang === 'zh' ||
+          legacyLang === 'en' ||
+          legacyLang === 'ja' ||
+          legacyLang === 'ko'
+        ) {
+          savedLang = legacyLang;
+          window.localStorage.setItem(LANG_KEY, legacyLang);
+          window.localStorage.removeItem(LEGACY_LANG_KEY);
+        }
+      }
       if (
         savedLang === 'zh' ||
         savedLang === 'en' ||
