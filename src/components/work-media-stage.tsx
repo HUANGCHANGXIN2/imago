@@ -1,12 +1,12 @@
 /**
  * [INPUT]: 依赖 react、motion/react、lucide-react、src/components/providers.tsx、src/lib/utils.ts 与 src/types/portfolio.ts
- * [OUTPUT]: 导出 WorkMediaStage 小红书风格全铺满媒体画布组件（边缘铺满、微缩 LQIP 高斯模糊渐显、默认隐藏悬停显现圆形切换钮、底部悬浮分页点与视频播放）
+ * [OUTPUT]: 导出 WorkMediaStage 小红书风格全铺满媒体画布组件（无闪白无缝切换、微缩 LQIP 高斯模糊渐显、悬停圆形切换钮、极简底部圆点与视频播放）
  * [POS]: src/components 的共享媒体展示舞台，被 WorkLightbox 与 WorkDetailView 共同复用以保证双端视觉同构
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAppContext } from '@/components/providers';
@@ -25,24 +25,97 @@ interface WorkMediaStageProps {
   className?: string;
 }
 
+const decodedImageCache = new Set<string>();
+
 function padTwo(n: number): string {
   return String(n).padStart(2, '0');
 }
 
 const slideVariants = {
   enter: (direction: number) => ({
-    x: direction > 0 ? 24 : direction < 0 ? -24 : 0,
-    opacity: 0,
+    x: direction > 0 ? '100%' : direction < 0 ? '-100%' : '0%',
   }),
   center: {
-    x: 0,
-    opacity: 1,
+    x: '0%',
   },
   exit: (direction: number) => ({
-    x: direction > 0 ? -24 : direction < 0 ? 24 : 0,
-    opacity: 0,
+    x: direction > 0 ? '-100%' : direction < 0 ? '100%' : '0%',
   }),
 };
+
+interface SlideFrameProps {
+  slide: WorkMediaItem;
+  fallbackTitle: string;
+  fallbackWidth: number;
+  fallbackHeight: number;
+  onDecoded: (slide: WorkMediaItem) => void;
+}
+
+function SlideFrame({
+  slide,
+  fallbackTitle,
+  fallbackWidth,
+  fallbackHeight,
+  onDecoded,
+}: SlideFrameProps) {
+  const imgRef = useRef<HTMLImageElement>(null);
+  const [loaded, setLoaded] = useState(() => decodedImageCache.has(slide.url));
+
+  const slideWidth = slide.width || fallbackWidth || 900;
+  const slideHeight = slide.height || fallbackHeight || 1200;
+  const isWideLandscape = slideHeight > 0 && slideWidth / slideHeight > 1.15;
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (decodedImageCache.has(slide.url)) {
+      setLoaded(true);
+      onDecoded(slide);
+      return;
+    }
+    if (img && img.complete && img.naturalWidth > 0) {
+      decodedImageCache.add(slide.url);
+      setLoaded(true);
+      onDecoded(slide);
+    }
+  }, [slide, onDecoded]);
+
+  const handleLoad = () => {
+    decodedImageCache.add(slide.url);
+    setLoaded(true);
+    onDecoded(slide);
+  };
+
+  return (
+    <div className="relative flex h-full w-full items-center justify-center overflow-hidden">
+      {isWideLandscape && (
+        <img
+          src={slide.thumbUrl || slide.url}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl"
+        />
+      )}
+      <img
+        ref={imgRef}
+        src={slide.url}
+        alt={slide.alt || fallbackTitle}
+        width={slideWidth}
+        height={slideHeight}
+        fetchPriority="high"
+        draggable={false}
+        decoding="sync"
+        onLoad={handleLoad}
+        onError={() => setLoaded(true)}
+        className={cn(
+          'relative z-10 h-full w-full select-none transition-[opacity,filter] duration-300 ease-out motion-reduce:transition-none',
+          isWideLandscape ? 'object-contain' : 'object-cover object-center',
+          loaded ? 'opacity-100 blur-0' : 'opacity-0 blur-sm'
+        )}
+      />
+    </div>
+  );
+}
 
 export function WorkMediaStage({
   work,
@@ -58,27 +131,56 @@ export function WorkMediaStage({
   const { locale } = useAppContext();
   const touchStartX = useRef<number | null>(null);
   const wheelLockRef = useRef<number>(0);
-  const activeImgRef = useRef<HTMLImageElement>(null);
-  const [slideLoaded, setSlideLoaded] = useState(false);
+  const [lastLoadedSlide, setLastLoadedSlide] = useState<WorkMediaItem | null>(
+    null
+  );
+  const [initialLoaded, setInitialLoaded] = useState(() => {
+    const firstUrl = imageSlides[slideIndex]?.url;
+    return firstUrl ? decodedImageCache.has(firstUrl) : false;
+  });
 
   const totalSlides = work.isVideo ? 1 : imageSlides.length;
   const activeSlide = !work.isVideo
     ? imageSlides[slideIndex] ?? imageSlides[0]
     : undefined;
-  const activeUrl = activeSlide?.url ?? '';
 
-  const slideWidth = activeSlide?.width || work.coverWidth || 900;
-  const slideHeight = activeSlide?.height || work.coverHeight || 1200;
-  const isWideLandscape = slideHeight > 0 && slideWidth / slideHeight > 1.15;
-
+  // Reset retained backdrop when switching to a different work
   useEffect(() => {
-    const img = activeImgRef.current;
-    if (img && img.complete && img.naturalWidth > 0) {
-      setSlideLoaded(true);
-    } else {
-      setSlideLoaded(false);
+    setLastLoadedSlide(null);
+    const firstUrl = imageSlides[0]?.url;
+    setInitialLoaded(firstUrl ? decodedImageCache.has(firstUrl) : false);
+  }, [work.slug, imageSlides]);
+
+  // Preload adjacent slides into browser cache + decoded cache for zero-flash switching
+  useEffect(() => {
+    if (work.isVideo || imageSlides.length <= 1) return;
+    const neighborIndices = [
+      (slideIndex + 1) % imageSlides.length,
+      (slideIndex - 1 + imageSlides.length) % imageSlides.length,
+    ];
+    for (const idx of neighborIndices) {
+      const url = imageSlides[idx]?.url;
+      if (!url || decodedImageCache.has(url)) continue;
+      const img = new Image();
+      img.onload = () => {
+        decodedImageCache.add(url);
+      };
+      img.src = url;
+      if (img.complete && img.naturalWidth > 0) {
+        decodedImageCache.add(url);
+      }
     }
-  }, [activeUrl]);
+  }, [work.isVideo, imageSlides, slideIndex]);
+
+  const handleSlideDecoded = useCallback((slide: WorkMediaItem) => {
+    setLastLoadedSlide(slide);
+    setInitialLoaded(true);
+  }, []);
+
+  const backdropWidth = lastLoadedSlide?.width || work.coverWidth || 900;
+  const backdropHeight = lastLoadedSlide?.height || work.coverHeight || 1200;
+  const isBackdropWide =
+    backdropHeight > 0 && backdropWidth / backdropHeight > 1.15;
 
   return (
     <div
@@ -153,21 +255,37 @@ export function WorkMediaStage({
           </>
         ) : (
           <>
-            {/* Ambient Gaussian-blur LQIP underlayer for instant zero-flash opening */}
-            {work.coverBlurDataUrl && slideIndex === 0 && (
+            {/* Ambient Gaussian-blur LQIP underlayer before first slide paints */}
+            {work.coverBlurDataUrl && !initialLoaded && (
               <img
                 src={work.coverBlurDataUrl}
                 alt=""
                 aria-hidden="true"
                 draggable={false}
-                className={cn(
-                  'pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-center blur-2xl transition-opacity duration-500 ease-out',
-                  slideLoaded ? 'opacity-0' : 'opacity-100'
-                )}
+                className="pointer-events-none absolute inset-0 z-0 h-full w-full scale-110 object-cover object-center blur-2xl"
               />
             )}
 
-            <AnimatePresence mode="wait" custom={direction} initial={false}>
+            {/* Retained last-loaded slide stays underneath so slow-network jumps never flash empty background */}
+            {lastLoadedSlide &&
+              activeSlide &&
+              lastLoadedSlide.url !== activeSlide.url && (
+                <img
+                  src={lastLoadedSlide.url}
+                  alt=""
+                  aria-hidden="true"
+                  draggable={false}
+                  className={cn(
+                    'pointer-events-none absolute inset-0 z-0 h-full w-full select-none',
+                    isBackdropWide
+                      ? 'object-contain'
+                      : 'object-cover object-center'
+                  )}
+                />
+              )}
+
+            {/* Simultaneous edge-to-edge horizontal push transition (zero white flash gap) */}
+            <AnimatePresence initial={false} custom={direction}>
               {activeSlide?.url && (
                 <motion.div
                   key={`${work.slug}-${slideIndex}`}
@@ -176,38 +294,18 @@ export function WorkMediaStage({
                   initial="enter"
                   animate="center"
                   exit="exit"
-                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative flex h-full w-full items-center justify-center overflow-hidden"
+                  transition={{
+                    duration: 0.28,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="absolute inset-0 z-10 h-full w-full"
                 >
-                  {isWideLandscape && (
-                    <img
-                      src={activeSlide.thumbUrl || activeSlide.url}
-                      alt=""
-                      aria-hidden="true"
-                      draggable={false}
-                      className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl"
-                    />
-                  )}
-                  <img
-                    ref={activeImgRef}
-                    src={activeSlide.url}
-                    alt={activeSlide.alt || work.displayTitle}
-                    width={slideWidth}
-                    height={slideHeight}
-                    fetchPriority="high"
-                    draggable={false}
-                    decoding="async"
-                    onLoad={() => setSlideLoaded(true)}
-                    onError={() => setSlideLoaded(true)}
-                    className={cn(
-                      'relative z-10 h-full w-full select-none transition-[opacity,filter,transform] duration-400 ease-out motion-reduce:transition-none',
-                      isWideLandscape
-                        ? 'object-contain'
-                        : 'object-cover object-center',
-                      slideLoaded
-                        ? 'scale-100 opacity-100 blur-0'
-                        : 'scale-[1.03] opacity-0 blur-md'
-                    )}
+                  <SlideFrame
+                    slide={activeSlide}
+                    fallbackTitle={work.displayTitle}
+                    fallbackWidth={work.coverWidth}
+                    fallbackHeight={work.coverHeight}
+                    onDecoded={handleSlideDecoded}
                   />
                 </motion.div>
               )}
