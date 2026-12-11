@@ -318,7 +318,7 @@ export function GalleryShell({
       />
 
       {/* Minimalist Editorial Masthead */}
-      <section className="mx-auto w-full max-w-[1440px] px-4 pb-6 pt-7 sm:px-8 sm:pb-8 sm:pt-10">
+      <section className="mx-auto w-full max-w-[1440px] px-4 pb-3 pt-7 sm:px-8 sm:pb-4 sm:pt-9">
         <div className="max-w-2xl space-y-2">
           <h1
             id="works-heading"
