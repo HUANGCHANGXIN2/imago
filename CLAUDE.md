@@ -3,6 +3,7 @@ stack: Next.js 15 (App Router) + React 19 + TypeScript 5 + Tailwind CSS v4 + sha
 directory:
   src/: Next.js App Router pages, API route handlers, IMAGO monochrome shadcn/ui studio components, dual-mode data layer, i18n, and TypeScript contracts (4 subdirectories: app/, components/, lib/, types/)
   db/: PostgreSQL schema DDL and indexes for works, work_prompts, generation_jobs, and prompt_revisions tables
+  docs/: Prompt engineering playbooks and visual-craft analysis documentation
   data/: Archive JSON payloads, asset/Drive/CDN manifests, and reference captures
   public/: Local static asset mirror served at /assets/ when NEXT_PUBLIC_CDN_BASE_URL is unset
   scripts/: Archive crawler, Google Drive uploader, Neon schema migrator & seeder, and R2/S3 CDN synchronizer
