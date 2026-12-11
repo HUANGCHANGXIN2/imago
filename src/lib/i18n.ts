@@ -64,6 +64,12 @@ export interface FrameLocale {
   linkCopied: string;
   openOriginal: string;
   visitOriginalSite: string;
+  zoomIn: string;
+  zoomOut: string;
+  actualSize: string;
+  fitToPage: string;
+  rotateImage: string;
+  downloadImage: string;
   backToGallery: string;
   prevWork: string;
   nextWork: string;
@@ -108,6 +114,12 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     linkCopied: '已复制作品链接',
     openOriginal: '查看原图',
     visitOriginalSite: '访问原网站',
+    zoomIn: '放大',
+    zoomOut: '缩小',
+    actualSize: '原始尺寸',
+    fitToPage: '适应页面',
+    rotateImage: '旋转',
+    downloadImage: '下载',
     backToGallery: '返回画廊',
     prevWork: '上一组',
     nextWork: '下一组',
@@ -159,6 +171,12 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     linkCopied: 'Deep link copied',
     openOriginal: 'Open Original',
     visitOriginalSite: 'Visit Original Site',
+    zoomIn: 'Zoom In',
+    zoomOut: 'Zoom Out',
+    actualSize: 'Actual Size',
+    fitToPage: 'Fit to Page',
+    rotateImage: 'Rotate',
+    downloadImage: 'Download',
     backToGallery: 'Back to Gallery',
     prevWork: 'Prev Set',
     nextWork: 'Next Set',
@@ -210,6 +228,12 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     linkCopied: '作品リンクをコピーしました',
     openOriginal: '原寸を開く',
     visitOriginalSite: '公式サイトを開く',
+    zoomIn: '拡大',
+    zoomOut: '縮小',
+    actualSize: '原寸表示',
+    fitToPage: '画面に合わせる',
+    rotateImage: '回転',
+    downloadImage: 'ダウンロード',
     backToGallery: 'ギャラリーへ戻る',
     prevWork: '前の作品',
     nextWork: '次の作品',
@@ -261,6 +285,12 @@ export const FRAME_LOCALES: Record<LangCode, FrameLocale> = {
     linkCopied: '작품 링크를 복사했어요',
     openOriginal: '원본 열기',
     visitOriginalSite: '원본 사이트 방문',
+    zoomIn: '확대',
+    zoomOut: '축소',
+    actualSize: '원본 크기',
+    fitToPage: '화면에 맞추기',
+    rotateImage: '회전',
+    downloadImage: '다운로드',
     backToGallery: '갤러리로 돌아가기',
     prevWork: '이전 작품',
     nextWork: '다음 작품',
